@@ -1,7 +1,8 @@
-import { typedData, type TypedData } from "starknet";
+import { typedData } from "starknet";
 import { computeAccountAddress } from "../starknet/media-wallet/account.js";
 import { signWithPrivateKey, starkKeyPairFromPrivateKey } from "../starknet/passkey-wallet/crypto.js";
 import { normalizeSiwsSignature } from "../starknet/siws/client.js";
+import { siwsTypedData } from "../starknet/siws/typed-data.js";
 
 const PREFIX = "medialane-recovery:v1:";
 const ADDRESS = /^0x[0-9a-fA-F]{1,64}$/;
@@ -61,7 +62,7 @@ export async function signRecoveryKeyProof(args: { backendUrl: string; key: Reco
     body: JSON.stringify({ walletAddress: key.walletAddress }),
   });
   if (!nonceRes.ok) throw new Error("Failed to prepare the wallet proof");
-  const { nonce, typedData: message } = (await nonceRes.json()) as { nonce: string; typedData: TypedData };
-  const signature = await signWithPrivateKey(key.privateKey, typedData.getMessageHash(message, key.walletAddress));
+  const { nonce } = (await nonceRes.json()) as { nonce: string };
+  const signature = await signWithPrivateKey(key.privateKey, typedData.getMessageHash(siwsTypedData(key.walletAddress, nonce), key.walletAddress));
   return { walletAddress: key.walletAddress, nonce, signature: normalizeSiwsSignature(signature) };
 }

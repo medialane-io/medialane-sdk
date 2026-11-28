@@ -1,15 +1,6 @@
 import type { Transport } from "../transport.js";
 import type { ApiChain, ApiUserWallet } from "../../types/api.js";
 
-export interface RegisteredUser {
-  accountId: string;
-  publicId: string;
-  walletAddress: string;
-  chain: string;
-  provider: string;
-  createdAt: string;
-}
-
 export interface WalletRecovery {
   enabled: boolean;
   state: "none" | "waiting" | "ready";
@@ -20,7 +11,6 @@ export interface WalletRecovery {
 }
 
 export interface AccountApi {
-  registerUser(params: { walletAddress: string; walletType?: string; chain?: ApiChain }): Promise<RegisteredUser>;
   upsertMyWallet(options?: { walletType?: string; chain?: ApiChain; email?: string }): Promise<ApiUserWallet>;
   findMyWallet(): Promise<ApiUserWallet | null>;
   changeMyEmail(email: string): Promise<{ email: string }>;
@@ -42,9 +32,6 @@ export interface AccountApi {
 
 export function createAccountApi(t: Transport): AccountApi {
   return {
-    registerUser(params) {
-      return t.post("/v1/users/register", params);
-    },
     upsertMyWallet(options = {}) {
       const body: Record<string, string> = { walletType: options.walletType ?? "UNKNOWN" };
       if (options.chain) body.chain = options.chain;

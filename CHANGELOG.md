@@ -2,6 +2,21 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.241.0] — 2026-11-28
+
+### Changed
+
+- `deploySponsored` takes `backendUrl`, signs a fresh nonce with the new wallet's key and sends it as `proof` with the deploy.
+- `signRecoveryKeyProof` signs the sign-in message built by the SDK.
+
+### Added
+
+- `siwsTypedData`: the sign-in message.
+
+### Removed
+
+- `account.registerUser`, `RegisteredUser` and the `users/register` public route.
+
 ## [0.240.0] — 2026-11-28
 
 ### Changed
