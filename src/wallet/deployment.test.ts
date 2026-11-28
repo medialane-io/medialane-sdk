@@ -1,5 +1,6 @@
 import { test, expect } from "bun:test";
-import { hash, num, type Call, type ProviderInterface } from "starknet";
+import { ec, hash, num, typedData, type Call, type ProviderInterface } from "starknet";
+import { siwsTypedData } from "../starknet/siws/typed-data.js";
 import { getCoordinates } from "../chains.js";
 import { ownerConstructorCalldata } from "../starknet/media-wallet/account.js";
 import { buildSetFirstGuardianCall } from "../starknet/media-wallet/guardian.js";
@@ -290,6 +291,7 @@ function buildAnswer(overrides: { deployment?: unknown; calls?: Call[]; signedCa
 const deployWith = (fetchImpl: typeof fetch) =>
   deploySponsored({
     proxyUrl: "/p",
+    backendUrl: "/api",
     provider: {} as ProviderInterface,
     ownerAddress: SEALED.address,
     ownerPubKey: SEALED.ownerPubKey,
@@ -302,6 +304,7 @@ test("the sponsored deploy sends the replace request and reports a refusal with 
   const bodies: unknown[] = [];
   const fetchImpl = (async (url: string, init?: RequestInit) => {
     if (String(url).endsWith("/build")) return buildAnswer();
+    if (String(url).endsWith("/nonce")) return Response.json({ nonce: "abc123" });
     bodies.push(JSON.parse(String(init?.body)));
     return Response.json({ error: "Your account is already set up.", code: "already_set_up" }, { status: 409 });
   }) as unknown as typeof fetch;
@@ -408,4 +411,64 @@ test("only a sign-in or already-set-up answer from the account counts as a refus
   expect(isAccountRefusal(new SponsoredDeployError("x", 409))).toBe(true);
   expect(isAccountRefusal(new SponsoredDeployError("x", 503))).toBe(false);
   expect(isAccountRefusal(new Error("x"))).toBe(false);
+});
+
+const signsWith = (signature: string[], hashed: string) => {
+  const sig = new ec.starkCurve.Signature(BigInt(signature[0]!), BigInt(signature[1]!));
+  const x = BigInt(SEALED.ownerPubKey).toString(16).padStart(64, "0");
+  return ["02", "03"].some((prefix) => ec.starkCurve.verify(sig, hashed, prefix + x));
+};
+
+function recordingBackend(nonceAnswer: () => Response) {
+  const requests: Array<{ url: string; body: Record<string, unknown> }> = [];
+  const fetchImpl = (async (url: string, init?: RequestInit) => {
+    requests.push({ url: String(url), body: JSON.parse(String(init?.body)) });
+    if (String(url).endsWith("/v1/auth/siws/nonce")) return nonceAnswer();
+    if (String(url).endsWith("/build")) return buildAnswer();
+    return Response.json({ transactionHash: "0x1" });
+  }) as unknown as typeof fetch;
+  return { requests, fetchImpl };
+}
+
+test("the sponsored deploy sends a signature by the new wallet over a fresh nonce", async () => {
+  const { requests, fetchImpl } = recordingBackend(() => Response.json({ nonce: "abc123", typedData: { other: true } }));
+  await deployWith(fetchImpl);
+
+  expect(requests.find((r) => r.url === "/api/v1/auth/siws/nonce")?.body).toEqual({ walletAddress: SEALED.address });
+  const proof = requests.find((r) => r.url === "/p/execute")!.body.proof as { nonce: string; signature: string[] };
+  expect(proof.nonce).toBe("abc123");
+  expect(signsWith(proof.signature, typedData.getMessageHash(siwsTypedData(SEALED.address, "abc123"), SEALED.address))).toBe(true);
+});
+
+test("without a nonce nothing is sent to deploy, and the user is not asked to pay", async () => {
+  for (const answer of [() => Response.json({ error: "no" }, { status: 503 }), () => Response.json({})]) {
+    const { requests, fetchImpl } = recordingBackend(answer);
+    const failure = await deployWith(fetchImpl).catch((e) => e);
+    expect(failure).toBeInstanceOf(SponsoredDeployError);
+    expect(isAccountRefusal(failure)).toBe(true);
+    expect(requests.some((r) => r.url === "/p/execute")).toBe(false);
+  }
+});
+
+test("a nonce request that cannot be made is not paid for by the user", async () => {
+  const fetchImpl = (async (url: string) => {
+    if (String(url).endsWith("/build")) return buildAnswer();
+    throw new Error("offline");
+  }) as unknown as typeof fetch;
+  const failure = await deployWith(fetchImpl).catch((e) => e);
+  expect(isAccountRefusal(failure)).toBe(true);
+});
+
+test("setup passes the API address to the sponsored deploy", async () => {
+  const seen: Array<string | undefined> = [];
+  const { deps } = setup({
+    deployProxyUrl: "/api/wallet/deploy-sponsored",
+    backendUrl: "/api/proxy",
+    deploySponsoredImpl: async (input) => {
+      seen.push(input.backendUrl);
+      return { transactionHash: "0x1" };
+    },
+  });
+  await completeDeployment(deps, () => {});
+  expect(seen).toEqual(["/api/proxy"]);
 });

@@ -24,7 +24,6 @@ describe("public app routes", () => {
     ["POST", "auth/email/confirm"],
     ["POST", "auth/siws/nonce"],
     ["POST", "auth/siws/verify"],
-    ["POST", "users/register"],
   ];
   for (const [method, path] of open) {
     test(`${method} ${path} is public`, () => expect(isPublicAppRoute(method, path)).toBe(true));
@@ -32,6 +31,7 @@ describe("public app routes", () => {
 
   const closed: Array<[string, string]> = [
     ["POST", "rpc"],
+    ["POST", "users/register"],
     ["POST", "swap/quote"],
     ["POST", "metadata/upload-file"],
     ["GET", "metadata/signed-url"],

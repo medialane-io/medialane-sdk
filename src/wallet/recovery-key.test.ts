@@ -48,7 +48,7 @@ test("anything else is not a recovery key", () => {
   }
 });
 
-test("a recovery key proves its wallet by signing the sign-in message", async () => {
+test("a recovery key proves its wallet by signing the sign-in message, not what the server sends", async () => {
   const { signRecoveryKeyProof } = await import("./recovery-key.js");
   const { signWithPrivateKey } = await import("../starknet/passkey-wallet/crypto.js");
   const { typedData } = await import("starknet");
@@ -74,7 +74,7 @@ test("a recovery key proves its wallet by signing the sign-in message", async ()
   const realFetch = globalThis.fetch;
   globalThis.fetch = (async (url: string, init: { body: string }) => {
     requests.push({ url, body: JSON.parse(init.body) });
-    return Response.json({ nonce: "abc123", typedData: message });
+    return Response.json({ nonce: "abc123", typedData: { ...message, primaryType: "SomethingElse" } });
   }) as unknown as typeof fetch;
   try {
     const proof = await signRecoveryKeyProof({ backendUrl: "/api/proxy", key: { walletAddress: WALLET, privateKey: PRIVATE_KEY } });

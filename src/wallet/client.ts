@@ -95,6 +95,7 @@ export function createMediaWallet(config: MediaWalletConfig): MediaWallet {
       passkey: config.passkey,
       provider: config.provider,
       deployProxyUrl: config.deployProxyUrl,
+      backendUrl: config.backendUrl,
       fetchImpl: config.fetchImpl,
     };
     return completeDeployment(deps, onStep, options);

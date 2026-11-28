@@ -8,3 +8,4 @@ export {
   normalizeSiwsSignature,
 } from "./client.js";
 export { signInWithWallet } from "./sign-in.js";
+export { siwsTypedData } from "./typed-data.js";

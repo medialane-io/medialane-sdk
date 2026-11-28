@@ -1,8 +1,10 @@
 import type { FetchLike } from "../utils/fetch.js";
-import { Account, stark, type Call, type ProviderInterface } from "starknet";
+import { Account, stark, typedData as starknetTypedData, type Call, type ProviderInterface } from "starknet";
 import { getCoordinates } from "../chains.js";
 import { ownerConstructorCalldata } from "../starknet/media-wallet/account.js";
 import { deploymentIsMediaWallet, isMediaWalletSetupCall, typedDataMatchesCalls } from "../starknet/sponsored-checks.js";
+import { signWithPrivateKey } from "../starknet/passkey-wallet/crypto.js";
+import { siwsTypedData } from "../starknet/siws/typed-data.js";
 import { isDeployed } from "./addresses.js";
 import type { ExecutedTransaction, SealedOwner } from "./types.js";
 import type { OwnerStore } from "./store.js";
@@ -32,8 +34,30 @@ async function describeFailure(res: Response, fallback: string): Promise<never> 
   throw new SponsoredDeployError(body?.error || fallback, res.status, body?.code);
 }
 
+const COMPLETE_PROBLEM = "We couldn't complete your wallet deployment. Please try again.";
+
+async function walletProof(
+  doFetch: FetchLike,
+  backendUrl: string | undefined,
+  ownerAddress: string,
+  privateKeyHex: string,
+): Promise<{ nonce: string; signature: string[] }> {
+  const refused = () => new SponsoredDeployError(COMPLETE_PROBLEM, 409, "wallet_proof_failed");
+  if (!backendUrl) throw refused();
+  const res = await doFetch(`${backendUrl.replace(/\/$/, "")}/v1/auth/siws/nonce`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ walletAddress: ownerAddress }),
+  }).catch(() => null);
+  const body = res?.ok ? ((await res.json().catch(() => null)) as { nonce?: unknown } | null) : null;
+  if (typeof body?.nonce !== "string") throw refused();
+  const hashed = starknetTypedData.getMessageHash(siwsTypedData(ownerAddress, body.nonce), ownerAddress);
+  return { nonce: body.nonce, signature: signWithPrivateKey(privateKeyHex, hashed) };
+}
+
 export async function deploySponsored(input: {
   proxyUrl: string;
+  backendUrl?: string;
   provider: ProviderInterface;
   ownerAddress: string;
   ownerPubKey: string;
@@ -80,13 +104,15 @@ export async function deploySponsored(input: {
   });
   const signature = stark.signatureToHexArray(await account.signMessage(typedData as never));
 
+  const proof = await walletProof(doFetch, input.backendUrl, input.ownerAddress, input.privateKeyHex);
+
   const executeRes = await doFetch(`${base}/execute`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ownerAddress: input.ownerAddress, typedData, signature, deployment, calls, replace: input.replace === true }),
+    body: JSON.stringify({ ownerAddress: input.ownerAddress, typedData, signature, deployment, calls, proof, replace: input.replace === true }),
   });
   if (!executeRes.ok) {
-    await describeFailure(executeRes, "We couldn't complete your wallet deployment. Please try again.");
+    await describeFailure(executeRes, COMPLETE_PROBLEM);
   }
   const { transactionHash } = (await executeRes.json()) as { transactionHash: string };
   return { transactionHash };
@@ -143,6 +169,7 @@ export interface DeploymentDeps {
   };
   provider: () => ProviderInterface;
   deployProxyUrl?: string;
+  backendUrl?: string;
   fetchImpl?: FetchLike;
   deploySponsoredImpl?: typeof deploySponsored;
   deploySelfFundedImpl?: typeof deploySelfFunded;
@@ -165,6 +192,7 @@ async function submitDeployment(
   try {
     await sponsored({
       proxyUrl: deps.deployProxyUrl,
+      backendUrl: deps.backendUrl,
       provider: deps.provider(),
       fetchImpl: deps.fetchImpl,
       replace,
