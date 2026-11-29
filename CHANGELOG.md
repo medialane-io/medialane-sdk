@@ -2,6 +2,12 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.242.0] — 2026-11-29
+
+### Changed
+
+- `SolanaCoordinates.mipCollectionsProgram` is now `collectionsProgram`.
+
 ## [0.241.0] — 2026-11-28
 
 ### Changed
