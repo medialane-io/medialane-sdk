@@ -60,7 +60,7 @@ export interface EvmCoordinates {
 }
 
 export interface SolanaCoordinates {
-  collectionsProgram?: string;
+  mipCollectionsProgram?: string;
   marketplaceProgram?: string;
   startSlot?: number;
 }
