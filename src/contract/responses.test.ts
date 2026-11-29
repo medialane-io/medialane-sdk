@@ -72,6 +72,12 @@ describe("response schemas", () => {
     expect(tokenSchema.parse({ ...token, isArchived: true }).isArchived).toBe(true);
   });
 
+  test("a token carries its collection's service when given, and parses without it", () => {
+    expect(tokenSchema.strict().parse({ ...token, service: "pop-protocol" }).service).toBe("pop-protocol");
+    expect(tokenSchema.strict().safeParse({ ...token, service: null }).success).toBe(true);
+    expect(tokenSchema.parse(token).service).toBeUndefined();
+  });
+
   test("a representative order, token and collection parse", () => {
     expect(orderSchema.safeParse(order).success).toBe(true);
     expect(tokenSchema.safeParse(token).success).toBe(true);

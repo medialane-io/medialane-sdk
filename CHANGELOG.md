@@ -2,6 +2,12 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.242.0] — 2026-11-29
+
+### Added
+
+- `tokenSchema.service` (optional): the service of the token's collection, so apps can tell certificates and other kinds apart without loading the collection.
+
 ## [0.241.0] — 2026-11-28
 
 ### Changed
