@@ -2,6 +2,16 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.243.0] — 2026-11-30
+
+### Changed
+
+- `resolveConfig` and `resolveFeeConfig` validate without zod, so the browser bundle of `@medialane/sdk` and `@medialane/sdk/starknet` no longer carries zod. Invalid values still throw at construction.
+
+### Removed
+
+- `MedialaneConfigSchema` and `FeeConfigSchema`. `MedialaneConfig` and `FeeConfig` are plain interfaces with the same fields.
+
 ## [0.242.0] — 2026-11-29
 
 ### Added

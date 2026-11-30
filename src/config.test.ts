@@ -12,3 +12,26 @@ test("defaults to STARKNET and resolves its coordinates", () => {
 test("has no RPC URL", () => {
   expect("rpcUrl" in resolveConfig({})).toBe(false);
 });
+
+test("rejects a backendUrl that is not a URL", () => {
+  expect(() => resolveConfig({ backendUrl: "not a url" })).toThrow(/backendUrl/);
+});
+
+test("rejects retry attempts outside 1–10", () => {
+  expect(() => resolveConfig({ retryOptions: { maxAttempts: 0 } })).toThrow(/maxAttempts/);
+  expect(() => resolveConfig({ retryOptions: { maxAttempts: 11 } })).toThrow(/maxAttempts/);
+});
+
+test("rejects fee bps above 10000", () => {
+  expect(() => resolveConfig({ feeConfig: { marketplaceBps: 10001 } })).toThrow(/marketplaceBps/);
+});
+
+test("fee defaults stay disabled at 100 bps", () => {
+  expect(resolveConfig({}).feeConfig).toMatchObject({ enabled: false, marketplaceBps: 100, launchpadBps: 100, sponsorshipBps: 100 });
+});
+
+test("config modules no longer import zod", async () => {
+  for (const f of ["./config.ts", "./fee/config.ts"]) {
+    expect(await Bun.file(new URL(f, import.meta.url)).text()).not.toContain('from "zod"');
+  }
+});
