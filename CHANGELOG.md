@@ -2,6 +2,16 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.244.0] — 2026-11-30
+
+### Added
+
+- `BASE_APP_ALLOW`, `PUBLIC_CACHEABLE_GETS` and `extendAllow`: the routes every app's proxy forwards and the public reads the edge may cache. Apps add only their own routes.
+
+### Changed
+
+- `AppGatewayConfig.cacheableGets` accepts a readonly list.
+
 ## [0.243.0] — 2026-11-30
 
 ### Changed
