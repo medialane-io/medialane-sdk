@@ -2,6 +2,27 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.244.0] — 2026-11-30
+
+### Added
+
+- `BASE_APP_ALLOW`, `PUBLIC_CACHEABLE_GETS` and `extendAllow`: the routes every app's proxy forwards and the public reads the edge may cache. Apps add only their own routes.
+
+### Changed
+
+- `AppGatewayConfig.cacheableGets` accepts a readonly list.
+
+## [0.243.0] — 2026-11-30
+
+### Changed
+
+- `resolveConfig` and `resolveFeeConfig` validate without zod, so the browser bundle of `@medialane/sdk` and `@medialane/sdk/starknet` no longer carries zod. Invalid values still throw at construction.
+- `intentPath`/`INTENT_KINDS` and `dropStateToWire`/`dropStateFromWire` live in zod-free modules (`contract/intent-kinds`, `contract/drop-state`), still exported from the same places, so the API client no longer pulls the contract schemas into the browser.
+
+### Removed
+
+- `MedialaneConfigSchema` and `FeeConfigSchema`. `MedialaneConfig` and `FeeConfig` are plain interfaces with the same fields.
+
 ## [0.242.0] — 2026-11-29
 
 ### Added

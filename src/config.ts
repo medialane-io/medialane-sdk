@@ -1,27 +1,36 @@
-import { z } from "zod";
 import { CHAINS, getCoordinates, DEFAULT_CHAIN, type Chain } from "./chains.js";
 import type { RetryOptions } from "./utils/retry.js";
-import { FeeConfigSchema, resolveFeeConfig, type ResolvedFeeConfig } from "./fee/index.js";
+import { checkInt } from "./utils/config-checks.js";
+import { resolveFeeConfig, type FeeConfig, type ResolvedFeeConfig } from "./fee/index.js";
 
-export const MedialaneConfigSchema = z.object({
+export interface MedialaneConfig {
+  chain?: Chain;
+  backendUrl?: string;
+  apiKey?: string;
+  marketplace721Contract?: string;
+  marketplace1155Contract?: string;
+  collection721Contract?: string;
+  collection1155Contract?: string;
+  retryOptions?: RetryOptions;
+  feeConfig?: FeeConfig;
+}
 
-  chain: z.enum(CHAINS).default(DEFAULT_CHAIN),
-  backendUrl: z.url().optional(),
-  apiKey: z.string().optional(),
+function isUrl(value: string): boolean {
+  try {
+    new URL(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
-  marketplace721Contract: z.string().optional(),
-  marketplace1155Contract: z.string().optional(),
-  collection721Contract: z.string().optional(),
-  collection1155Contract: z.string().optional(),
-  retryOptions: z.object({
-    maxAttempts: z.number().int().min(1).max(10).optional(),
-    baseDelayMs: z.number().int().min(0).optional(),
-    maxDelayMs: z.number().int().min(0).optional(),
-  }).optional(),
-  feeConfig: FeeConfigSchema.optional(),
-});
-
-export type MedialaneConfig = z.input<typeof MedialaneConfigSchema>;
+function checkConfig(raw: MedialaneConfig): void {
+  if (raw.chain !== undefined && !CHAINS.includes(raw.chain)) throw new TypeError(`chain must be one of ${CHAINS.join(", ")}`);
+  if (raw.backendUrl !== undefined && !isUrl(raw.backendUrl)) throw new TypeError("backendUrl must be a URL");
+  checkInt("retryOptions.maxAttempts", raw.retryOptions?.maxAttempts, 1, 10);
+  checkInt("retryOptions.baseDelayMs", raw.retryOptions?.baseDelayMs, 0);
+  checkInt("retryOptions.maxDelayMs", raw.retryOptions?.maxDelayMs, 0);
+}
 
 export interface ResolvedConfig {
   chain: Chain;
@@ -36,7 +45,8 @@ export interface ResolvedConfig {
 }
 
 export function resolveConfig(raw: MedialaneConfig): ResolvedConfig {
-  const parsed = MedialaneConfigSchema.parse(raw);
+  checkConfig(raw);
+  const parsed = { ...raw, chain: raw.chain ?? DEFAULT_CHAIN };
   const coords = getCoordinates(parsed.chain);
 
   const sn = (parsed.chain === "STARKNET" ? coords : {}) as import("./chains.js").StarknetCoordinates;

@@ -26,7 +26,7 @@ export interface AppGatewayConfig {
   apiKey: string | undefined;
   appSecret?: string;
   allow: Record<string, RegExp[]>;
-  cacheableGets?: RegExp[];
+  cacheableGets?: readonly RegExp[];
   timeoutMs?: number;
   fetchImpl?: FetchLike;
 }

@@ -112,6 +112,7 @@ export type { SupportedToken } from "./utils/token.js";
 export { stringifyBigInts, u256ToBigInt, encodeU256 } from "./utils/bigint.js";
 export type { RetryOptions } from "./utils/retry.js";
 export { createAppGateway, ACCOUNT_SESSION_COOKIE } from "./server/app-gateway.js";
+export { BASE_APP_ALLOW, PUBLIC_CACHEABLE_GETS, extendAllow } from "./server/app-allowlist.js";
 export type { AppGatewayConfig } from "./server/app-gateway.js";
 export { createAppSessionHandler, SESSION_ERROR_CODES } from "./server/app-session.js";
 export type { AppSessionConfig } from "./server/app-session.js";

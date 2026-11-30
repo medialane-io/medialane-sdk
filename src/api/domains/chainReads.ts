@@ -2,7 +2,8 @@ import type { Transport } from "../transport.js";
 import type { CreatorCoinGuarantees } from "../../starknet/services/creatorCoin.js";
 import type { PopClaimInfo } from "../../starknet/pop-claim.js";
 import type { DropOnchain } from "../../starknet/drop-state.js";
-import { dropStateFromWire, type DropStateWire } from "../../contract/chainReads.js";
+import { dropStateFromWire } from "../../contract/drop-state.js";
+import type { DropStateWire } from "../../contract/chainReads.js";
 import type { ApiIpNftTokenData, ApiTierOnchain } from "../../types/api.js";
 
 export interface ChainReadsApi {
