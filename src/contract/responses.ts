@@ -71,6 +71,7 @@ export const tokenSchema = z.object({
   metadataStatus: metadataStatusSchema,
   isArchived: z.boolean().default(false),
   standard: z.enum(["ERC721", "ERC1155"]).nullable(),
+  service: z.string().nullable().optional(),
   metadata: z.object({
     name: z.string().nullable(),
     description: z.string().nullable(),
