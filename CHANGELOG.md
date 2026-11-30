@@ -7,6 +7,7 @@ All notable changes to `@medialane/sdk` are documented here.
 ### Changed
 
 - `resolveConfig` and `resolveFeeConfig` validate without zod, so the browser bundle of `@medialane/sdk` and `@medialane/sdk/starknet` no longer carries zod. Invalid values still throw at construction.
+- `intentPath`/`INTENT_KINDS` and `dropStateToWire`/`dropStateFromWire` live in zod-free modules (`contract/intent-kinds`, `contract/drop-state`), still exported from the same places, so the API client no longer pulls the contract schemas into the browser.
 
 ### Removed
 

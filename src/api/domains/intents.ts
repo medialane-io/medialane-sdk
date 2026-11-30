@@ -1,5 +1,5 @@
 import type { Transport } from "../transport.js";
-import { intentPath, type IntentKind } from "../../contract/intents.js";
+import { intentPath, type IntentKind } from "../../contract/intent-kinds.js";
 import type {
   ApiCheckoutIntentResult,
   ApiIntent,
