@@ -113,7 +113,7 @@ The calls each Launchpad service sends are plain functions that return `Call` va
 | `popCalls`, `popFactoryCalls` | Proof of participation badges: create, claim, issue, burn |
 | `dropCalls`, `buildDropClaimCalls` | Timed collection drops, including the priced claim with the platform fee |
 | `editionCalls` | Limited editions collections |
-| `buildCreateCreatorCoinCall`, `buildLaunchOnEkuboCalls` | Creator coins with a public trading pool |
+| `buildCreateCreatorCoinCall`, `buildLaunchOnEkuboCalls` | Coins with a public trading pool |
 | `ticketCalls` | IP Tickets |
 | `clubCalls` | IP Club memberships |
 | `sponsorshipCalls` | IP Sponsorship |

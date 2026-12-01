@@ -2,6 +2,12 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.245.0] — 2026-12-01
+
+### Changed
+
+- The `creator-coin` service displays as "Coin".
+
 ## [0.244.0] — 2026-11-30
 
 ### Added

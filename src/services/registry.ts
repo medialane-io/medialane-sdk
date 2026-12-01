@@ -219,9 +219,9 @@ const SERVICES = {
   },
   "creator-coin": {
     id: "creator-coin",
-    displayName: "Creator Coin",
+    displayName: "Coin",
     description:
-      "Launch a fixed-supply social token with permanently-locked Ekubo liquidity.",
+      "Launch a fixed-supply coin with permanently-locked Ekubo liquidity.",
     standard: "ERC20",
     provenance: "MEDIALANE",
     onchain: {
@@ -285,7 +285,7 @@ const SERVICES = {
     id: "unruggable-erc20",
     displayName: "Unruggable",
     description:
-      "An ERC-20 launched through the unruggable.meme protocol, the same contract Medialane's Creator Coin is forked from. Not deployed via a Medialane service, but exposes the same on-chain guarantees: capped team allocation, permanently locked liquidity, fixed supply. Brought in by owner claim or admin/partnership — never bulk-indexed.",
+      "An ERC-20 launched through the unruggable.meme protocol, the same contract Medialane coins are forked from. Not deployed via a Medialane service, but exposes the same on-chain guarantees: capped team allocation, permanently locked liquidity, fixed supply. Brought in by owner claim or admin/partnership — never bulk-indexed.",
     standard: "ERC20",
     provenance: "EXTERNAL",
     uiVariant: "coin",
