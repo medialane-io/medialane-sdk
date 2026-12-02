@@ -6,11 +6,10 @@ import {
   dropStateFromWire,
   dropStateToWire,
   dropStateWireSchema,
-  ipNftTokenDataSchema,
   popClaimInfoSchema,
   tierOnchainSchema,
 } from "./chainReads.js";
-import type { ApiIpNftTokenData, ApiTierOnchain } from "../types/api.js";
+import type { ApiTierOnchain } from "../types/api.js";
 import type { PopClaimInfo } from "../starknet/pop-claim.js";
 import type { CreatorCoinGuarantees } from "../starknet/services/creatorCoin.js";
 import type { DropOnchain } from "../starknet/drop-state.js";
@@ -20,7 +19,6 @@ const same = <A, B>(_value: Same<A, B>) => {};
 
 test("the schemas describe the same shapes as the SDK types", () => {
   same<z.output<typeof tierOnchainSchema>, ApiTierOnchain>(true);
-  same<z.output<typeof ipNftTokenDataSchema>, ApiIpNftTokenData>(true);
   same<z.output<typeof popClaimInfoSchema>, PopClaimInfo>(true);
   same<z.output<typeof creatorCoinGuaranteesSchema>, CreatorCoinGuarantees>(true);
   same<ReturnType<typeof dropStateFromWire>, DropOnchain>(true);

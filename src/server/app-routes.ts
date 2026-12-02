@@ -10,7 +10,7 @@ const PUBLIC_ROUTES: Record<string, RegExp[]> = {
     "coins", "coins/prices", "coins/claims", `coins/${SEG}`, `coins/${SEG}/guarantees`, `pop/${SEG}/claim-info`,
     "drops", `drops/${SEG}`, `drops/${SEG}/mints`, `drops/${SEG}/state`,
     "rewards", "rewards/config", "rewards/batch", `rewards/${SEG}`, `rewards/${SEG}/events`,
-    `club/${SEG}/${SEG}`, `club/${SEG}/${SEG}/member/${SEG}`, `tickets/${SEG}/${SEG}`, `tickets/${SEG}/count`, `ipnft/${SEG}/${SEG}`,
+    `club/${SEG}/${SEG}`, `club/${SEG}/${SEG}/member/${SEG}`, `tickets/${SEG}/${SEG}`, `tickets/${SEG}/count`,
     "stats", "prices", `remix-offers/${SEG}`,
     "sponsorship/offers", `sponsorship/offers/${SEG}`, `sponsorship/offers/${SEG}/bids`,
     "sponsorship/proposals", `sponsorship/proposals/${SEG}`, "sponsorship/licenses", `sponsorship/licenses/${SEG}`,

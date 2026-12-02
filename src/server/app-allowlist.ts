@@ -25,7 +25,6 @@ export const BASE_APP_ALLOW: Readonly<Record<"GET" | "POST" | "PATCH", RegExp[]>
     /^drops\/[^/]+\/mints$/,
     /^drops\/[^/]+\/state$/,
     /^intents\/[^/]+$/,
-    /^ipnft\/[^/]+\/[^/]+$/,
     /^metadata\/(signed-url|resolve)$/,
     /^orders$/,
     /^orders\/[^/]+$/,
