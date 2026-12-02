@@ -8,6 +8,10 @@ All notable changes to `@medialane/sdk` are documented here.
 
 - `collections.requestAdd(contractAddress)` posts to `/v1/collections/add-request` and returns `{ status: "INDEXED" | "REQUESTED" }`. App gateways allow the route.
 
+### Removed
+
+- `collections.claim` and `collections.requestClaim`, and the `collections/claim` and `collections/claim/request` gateway routes. `collections.requestAdd` replaces them.
+
 ## [0.245.0] — 2026-12-01
 
 ### Changed

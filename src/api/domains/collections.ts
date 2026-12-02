@@ -1,7 +1,6 @@
 import type { Transport } from "../transport.js";
 import type {
   ApiCollection,
-  ApiCollectionClaim,
   ApiCollectionProfile,
   ApiCollectionSlugClaim,
   ApiCollectionsListQuery,
@@ -27,8 +26,6 @@ export interface CollectionsApi {
   findProfile(contractAddress: string): Promise<ApiCollectionProfile | null>;
   updateProfile(contractAddress: string, data: UpdateCollectionProfileInput): Promise<ApiCollectionProfile>;
   findGatedContent(contractAddress: string): Promise<GatedContent | null>;
-  claim(contractAddress: string, walletAddress: string): Promise<{ verified: boolean; collection?: ApiCollection; reason?: string }>;
-  requestClaim(params: { contractAddress: string; walletAddress?: string; email: string; notes?: string }): Promise<{ claim: ApiCollectionClaim }>;
   slugAvailability(slug: string): Promise<{ available: boolean; reason?: string }>;
   submitSlugClaim(contractAddress: string, slug: string, notifyEmail?: string): Promise<{ claim: ApiCollectionSlugClaim }>;
   mySlugClaims(): Promise<{ claims: ApiCollectionSlugClaim[] }>;
@@ -79,12 +76,6 @@ export function createCollectionsApi(t: Transport): CollectionsApi {
     },
     findGatedContent(contractAddress) {
       return t.find(`/v1/collections/${t.addr(contractAddress)}/gated-content`, { also: [403] });
-    },
-    claim(contractAddress, walletAddress) {
-      return t.post("/v1/collections/claim", { contractAddress, walletAddress });
-    },
-    requestClaim(params) {
-      return t.post("/v1/collections/claim/request", params);
     },
     slugAvailability(slug) {
       return t.get(`/v1/collection-slug-claims/check/${slugOf(slug)}`);
