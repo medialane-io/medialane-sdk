@@ -1,7 +1,6 @@
 import type { Transport } from "../transport.js";
 import type {
   ApiCollection,
-  ApiCollectionClaim,
   ApiCollectionProfile,
   ApiCollectionSlugClaim,
   ApiCollectionsListQuery,
@@ -23,11 +22,10 @@ export interface CollectionsApi {
   findBySlug(slug: string): Promise<ApiCollection | null>;
   tokens(contract: string, opts?: { page?: number; limit?: number; sort?: CollectionTokensSort }): Promise<ApiResponse<ApiToken[]>>;
   register(contractAddress: string): Promise<ApiCollection>;
+  requestAdd(contractAddress: string): Promise<{ status: "INDEXED" | "REQUESTED" }>;
   findProfile(contractAddress: string): Promise<ApiCollectionProfile | null>;
   updateProfile(contractAddress: string, data: UpdateCollectionProfileInput): Promise<ApiCollectionProfile>;
   findGatedContent(contractAddress: string): Promise<GatedContent | null>;
-  claim(contractAddress: string, walletAddress: string): Promise<{ verified: boolean; collection?: ApiCollection; reason?: string }>;
-  requestClaim(params: { contractAddress: string; walletAddress?: string; email: string; notes?: string }): Promise<{ claim: ApiCollectionClaim }>;
   slugAvailability(slug: string): Promise<{ available: boolean; reason?: string }>;
   submitSlugClaim(contractAddress: string, slug: string, notifyEmail?: string): Promise<{ claim: ApiCollectionSlugClaim }>;
   mySlugClaims(): Promise<{ claims: ApiCollectionSlugClaim[] }>;
@@ -67,6 +65,9 @@ export function createCollectionsApi(t: Transport): CollectionsApi {
     async register(contractAddress) {
       return (await t.post<{ data: ApiCollection }>("/v1/collections/register", { contractAddress })).data;
     },
+    async requestAdd(contractAddress) {
+      return (await t.post<{ data: { status: "INDEXED" | "REQUESTED" } }>("/v1/collections/add-request", { contractAddress })).data;
+    },
     findProfile(contractAddress) {
       return t.find(`/v1/collections/${t.addr(contractAddress)}/profile`);
     },
@@ -75,12 +76,6 @@ export function createCollectionsApi(t: Transport): CollectionsApi {
     },
     findGatedContent(contractAddress) {
       return t.find(`/v1/collections/${t.addr(contractAddress)}/gated-content`, { also: [403] });
-    },
-    claim(contractAddress, walletAddress) {
-      return t.post("/v1/collections/claim", { contractAddress, walletAddress });
-    },
-    requestClaim(params) {
-      return t.post("/v1/collections/claim/request", params);
     },
     slugAvailability(slug) {
       return t.get(`/v1/collection-slug-claims/check/${slugOf(slug)}`);
