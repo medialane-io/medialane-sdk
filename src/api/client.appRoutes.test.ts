@@ -157,6 +157,14 @@ test("platform stats, hidden creators, coin sync and collection register use the
   });
 });
 
+test("a collection add request posts the contract and returns its status", async () => {
+  await withStub({ data: { status: "REQUESTED" } }, async (client, calls) => {
+    expect(await client.collections.requestAdd(A)).toEqual({ status: "REQUESTED" });
+    expect(`${calls[0].method} ${new URL(calls[0].url).pathname}`).toBe("POST /v1/collections/add-request");
+    expect(calls[0].body).toEqual({ contractAddress: A });
+  });
+});
+
 test("received offers and directory uploads use their routes", async () => {
   await withStub({ data: { cid: "bafy", baseUri: "ipfs://bafy/" } }, async (client, calls) => {
     await client.orders.receivedBy(W);

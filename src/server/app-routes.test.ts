@@ -39,6 +39,7 @@ describe("public app routes", () => {
     ["GET", "intents/abc"],
     ["POST", "tx/sync"],
     ["POST", "collections/register"],
+    ["POST", "collections/add-request"],
     ["GET", "wallet-activity"],
     ["GET", "users/me"],
     ["GET", "portal/me"],
