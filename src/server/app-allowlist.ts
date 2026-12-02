@@ -65,7 +65,7 @@ export const BASE_APP_ALLOW: Readonly<Record<"GET" | "POST" | "PATCH", RegExp[]>
     /^auth\/siws\/nonce$/,
     /^coins\/sync$/,
     /^collection-slug-claims$/,
-    /^collections\/(register|sync-tx|add-request)$/,
+    /^collections\/(register|sync-tx)$/,
     /^intents\/[a-z-]+$/,
     /^metadata\/(upload|upload-file|upload-directory)$/,
     /^remix-offers(\/(auto|self\/confirm|[^/]+\/(confirm|reject|extend)))?$/,

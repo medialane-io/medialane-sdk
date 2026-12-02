@@ -22,7 +22,6 @@ export interface CollectionsApi {
   findBySlug(slug: string): Promise<ApiCollection | null>;
   tokens(contract: string, opts?: { page?: number; limit?: number; sort?: CollectionTokensSort }): Promise<ApiResponse<ApiToken[]>>;
   register(contractAddress: string): Promise<ApiCollection>;
-  requestAdd(contractAddress: string): Promise<{ status: "INDEXED" | "REQUESTED" }>;
   findProfile(contractAddress: string): Promise<ApiCollectionProfile | null>;
   updateProfile(contractAddress: string, data: UpdateCollectionProfileInput): Promise<ApiCollectionProfile>;
   findGatedContent(contractAddress: string): Promise<GatedContent | null>;
@@ -64,9 +63,6 @@ export function createCollectionsApi(t: Transport): CollectionsApi {
     },
     async register(contractAddress) {
       return (await t.post<{ data: ApiCollection }>("/v1/collections/register", { contractAddress })).data;
-    },
-    async requestAdd(contractAddress) {
-      return (await t.post<{ data: { status: "INDEXED" | "REQUESTED" } }>("/v1/collections/add-request", { contractAddress })).data;
     },
     findProfile(contractAddress) {
       return t.find(`/v1/collections/${t.addr(contractAddress)}/profile`);

@@ -2,6 +2,12 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.247.0] — 2026-12-02
+
+### Removed
+
+- `collections.requestAdd` and the `collections/add-request` gateway route. Requests to add a collection use `account.contactSupport`.
+
 ## [0.246.0] — 2026-12-02
 
 ### Added
