@@ -25,13 +25,6 @@ export const tierOnchainSchema = z.object({
   royaltyBps: z.number(),
 });
 
-export const ipNftTokenDataSchema = z.object({
-  owner: z.string(),
-  metadataUri: z.string(),
-  originalCreator: z.string(),
-  registeredAt: z.number(),
-});
-
 export const popClaimInfoSchema = z.object({
   root: z.string(),
   claimEndTime: z.number(),

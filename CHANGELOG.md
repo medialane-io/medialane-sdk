@@ -2,6 +2,12 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.248.0] — 2026-12-02
+
+### Removed
+
+- `chainReads.ipNftTokenData`, `ApiIpNftTokenData`, `ipNftTokenDataSchema` and the `ipnft` gateway route.
+
 ## [0.247.0] — 2026-12-02
 
 ### Removed

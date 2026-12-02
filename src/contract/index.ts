@@ -12,7 +12,6 @@ export {
   dropStateToWire,
   dropStateFromWire,
   tierOnchainSchema,
-  ipNftTokenDataSchema,
   popClaimInfoSchema,
   creatorCoinGuaranteesSchema,
   dataEnvelope,

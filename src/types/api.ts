@@ -841,13 +841,6 @@ export interface ApiSwapQuote {
   buyAmount: string;
 }
 
-export interface ApiIpNftTokenData {
-  owner: string;
-  metadataUri: string;
-  originalCreator: string;
-  registeredAt: number;
-}
-
 export interface ApiTokensQuery {
   page?: number;
   limit?: number;
