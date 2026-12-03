@@ -2,6 +2,12 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.246.0] — 2026-12-03
+
+### Changed
+
+- `OwnerStore.save` replaces the stored key and no longer keeps a copy of the previous wallet's key under `<storeKey>:<address>`. Copies saved by earlier versions are left as they are.
+
 ## [0.245.0] — 2026-12-01
 
 ### Changed
