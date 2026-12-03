@@ -81,6 +81,27 @@ test("saving a different wallet replaces the key and keeps no copy of the previo
   expect(localStorage.length).toBe(1);
 });
 
+test("saving a wallet deletes everything this browser kept about other wallets", () => {
+  localStorage.setItem("app-one.wallet.owner.v1:0xold", JSON.stringify({ ...FAKE, address: "0xold" }));
+  store.saveRecovery({ ...FAKE, address: "0xold" });
+  store.saveReplacement({ ...FAKE, address: "0x999" });
+  localStorage.setItem("other-app.setting", "kept");
+  const next: SealedOwner = { ...FAKE, credentialId: "cred2", address: "0x123", ciphertext: "ct2" };
+  store.save(next);
+  expect(store.load()).toEqual(next);
+  expect(store.loadRecovery()).toBeNull();
+  expect(store.loadReplacement()).toBeNull();
+  expect(localStorage.getItem("app-one.wallet.owner.v1:0xold")).toBeNull();
+  expect(localStorage.getItem("other-app.setting")).toBe("kept");
+});
+
+test("saving a wallet keeps an unfinished step for that same wallet", () => {
+  const recovery: SealedOwner = { ...FAKE, credentialId: "cred2", ciphertext: "ct2" };
+  store.saveRecovery(recovery);
+  store.save(FAKE);
+  expect(store.loadRecovery()).toEqual(recovery);
+});
+
 test("saving the same wallet again keeps no extra copy", () => {
   store.save(FAKE);
   store.save({ ...FAKE, ciphertext: "ct-new" });

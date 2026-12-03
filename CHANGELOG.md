@@ -2,6 +2,12 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.250.0] — 2026-12-03
+
+### Changed
+
+- `OwnerStore.save` deletes everything the browser kept about other wallets: older copies under `<storeKey>:<address>`, and a pending recovery or replacement for a different wallet. An unfinished step for the saved wallet is kept.
+
 ## [0.249.0] — 2026-12-03
 
 ### Changed

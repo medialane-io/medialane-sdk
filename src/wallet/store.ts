@@ -62,6 +62,14 @@ export function createOwnerStore(config: { storeKey: string; changeEvent: string
       return this.load()?.address ?? null;
     },
     save(sealed) {
+      const stale: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key?.startsWith(`${storeKey}:`)) continue;
+        const kept = read(key);
+        if (!kept || !sameWallet(kept.address, sealed.address)) stale.push(key);
+      }
+      for (const key of stale) localStorage.removeItem(key);
       localStorage.setItem(storeKey, JSON.stringify(sealed));
       announce();
     },
