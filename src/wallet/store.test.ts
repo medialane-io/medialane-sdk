@@ -73,12 +73,12 @@ test("unreadable storage reports no wallet instead of throwing", () => {
   expect(store.load()).toBeNull();
 });
 
-test("saving a different wallet keeps the previous wallet's key under its address", () => {
+test("saving a different wallet replaces the key and keeps no copy of the previous one", () => {
   store.save(FAKE);
   const next: SealedOwner = { ...FAKE, credentialId: "cred2", address: "0x123", ciphertext: "ct2" };
   store.save(next);
   expect(store.load()).toEqual(next);
-  expect(JSON.parse(localStorage.getItem(`app-one.wallet.owner.v1:${FAKE.address}`)!)).toEqual(FAKE);
+  expect(localStorage.length).toBe(1);
 });
 
 test("saving the same wallet again keeps no extra copy", () => {
