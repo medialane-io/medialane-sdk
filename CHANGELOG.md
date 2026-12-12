@@ -2,6 +2,12 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.251.0] — 2026-12-12
+
+### Removed
+
+- `metadata.resolve` and the `metadata/resolve` route from the public app routes and the app allowlist. The backend no longer fetches metadata links on request; a drop's files are read from IPFS.
+
 ## [0.250.0] — 2026-12-03
 
 ### Changed
