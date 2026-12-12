@@ -5,7 +5,6 @@ export interface MetadataApi {
   signedUrl(kind?: "image" | "document" | "media"): Promise<ApiResponse<ApiMetadataSignedUrl>>;
   upload(metadata: Record<string, unknown>): Promise<ApiResponse<ApiMetadataUpload>>;
   uploadDirectory(files: { name: string; content: unknown }[]): Promise<{ cid: string; baseUri: string }>;
-  resolve(uri: string): Promise<ApiResponse<unknown>>;
   uploadFile(file: File): Promise<ApiResponse<ApiMetadataUpload>>;
 }
 
@@ -19,9 +18,6 @@ export function createMetadataApi(t: Transport): MetadataApi {
     },
     async uploadDirectory(files) {
       return (await t.post<{ data: { cid: string; baseUri: string } }>("/v1/metadata/upload-directory", { files })).data;
-    },
-    resolve(uri) {
-      return t.get("/v1/metadata/resolve", { uri });
     },
     uploadFile(file) {
       const formData = new FormData();

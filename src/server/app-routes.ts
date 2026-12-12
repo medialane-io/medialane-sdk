@@ -5,7 +5,7 @@ const PUBLIC_ROUTES: Record<string, RegExp[]> = {
     "orders", `orders/${SEG}`, `orders/token/${SEG}/${SEG}`, `orders/user/${SEG}`, `orders/received/${SEG}`, "orders/counter-offers",
     "tokens", `tokens/owned/${SEG}`, `tokens/${SEG}/${SEG}`, `tokens/${SEG}/${SEG}/(history|comments|remixes)`, `tokens/${SEG}/${SEG}/balances/${SEG}`,
     "collections", `collections/${SEG}`, `collections/${SEG}/tokens`, `collections/${SEG}/profile`,
-    "activities", `activities/${SEG}`, "search", "metadata/resolve",
+    "activities", `activities/${SEG}`, "search",
     "accounts", `creators/${SEG}/profile`, `creators/by-username/${SEG}`, `creators/${SEG}/hidden`,
     "coins", "coins/prices", "coins/claims", `coins/${SEG}`, `coins/${SEG}/guarantees`, `pop/${SEG}/claim-info`,
     "drops", `drops/${SEG}`, `drops/${SEG}/mints`, `drops/${SEG}/state`,
