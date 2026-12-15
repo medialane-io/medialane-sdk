@@ -1,19 +1,3 @@
-export const ALLOWED_IMAGE_CONTENT_TYPES = new Set([
-  "image/jpeg",
-  "image/jpg",
-  "image/png",
-  "image/gif",
-  "image/webp",
-  "image/svg+xml",
-  "image/avif",
-  "image/bmp",
-  "image/tiff",
-]);
-
-export const MAX_IMAGE_REDIRECTS = 5;
-
-export const MAX_IMAGE_PROXY_BYTES = 15 * 1024 * 1024;
-
 function parseIpv4(ip: string): number[] | null {
   const parts = ip.split(".");
   if (parts.length !== 4) return null;
