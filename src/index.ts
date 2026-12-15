@@ -41,6 +41,8 @@ export type {
   CertificateEmissionRun,
   RunStatus,
   RunReport,
+  RecipientStatus,
+  PreparedRecipient,
   RunQuote,
   RunQuoteLine,
   NextStep,

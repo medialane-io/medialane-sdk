@@ -66,8 +66,23 @@ export type TicketingRun = LaunchpadRunBase & { service: "ip-ticketing"; next?: 
 export type CertificateEmissionRun = LaunchpadRunBase & { service: "certificate-emission"; next?: CertificateEmissionNextStep };
 export type LaunchpadRun = DataTokenizationRun | TicketingRun | CertificateEmissionRun;
 
+export interface PreparedRecipient {
+  recipient: string;
+  ready: true;
+}
+
+export interface RecipientStatus {
+  recipient: string;
+  status: "DELIVERED" | "NOT_DELIVERED";
+}
+
 type Finished<R> = R extends LaunchpadRun
-  ? Omit<R, "status" | "updatedAt" | "next"> & { status: "COMPLETED" | "CANCELLED"; refunded: number; finishedAt: string }
+  ? Omit<R, "status" | "updatedAt" | "next"> & {
+      status: "COMPLETED" | "CANCELLED";
+      refunded: number;
+      finishedAt: string;
+      recipients: RecipientStatus[];
+    }
   : never;
 
 export type RunReport = Finished<LaunchpadRun>;
@@ -145,7 +160,7 @@ export function createLaunchpadRunsClient({ baseUrl, fetchImpl = fetch }: Launch
       (await post<{ pending: string[] }>(`${runBase(id)}/wallets/resolve`)).data.pending,
 
     registerWallet: async (id: string, request: WalletRequest) =>
-      (await post<{ recipient: string; walletAddress: string }>(`${runBase(id)}/wallets`, request)).data,
+      (await post<PreparedRecipient>(`${runBase(id)}/wallets`, request)).data,
 
     confirmCollection: (id: string) => confirm(`${runCollectionBase(id)}/confirm`),
     confirmTier: (id: string) => confirm(`${runTierBase(id)}/confirm`),
@@ -166,7 +181,7 @@ export function createLaunchpadRunsClient({ baseUrl, fetchImpl = fetch }: Launch
       (await post<{ pending: string[] }>(`${runBase(id)}/recipients/resolve`)).data.pending,
 
     registerWallet: async (id: string, request: WalletRequest) =>
-      (await post<{ recipient: string; walletAddress: string }>(`${runBase(id)}/recipients`, request)).data,
+      (await post<PreparedRecipient>(`${runBase(id)}/recipients`, request)).data,
 
     confirmCollection: (id: string) => confirm(`${runCollectionBase(id)}/confirm`),
     confirmBatch: (id: string, index: number) => confirm(`${runBatchBase(id, index)}/confirm`),
@@ -212,7 +227,7 @@ export function createLaunchpadRunsClient({ baseUrl, fetchImpl = fetch }: Launch
       (await post<{ pending: string[] }>(`${runBase(id)}/guests/resolve`)).data.pending,
 
     registerGuest: async (id: string, request: WalletRequest) =>
-      (await post<{ recipient: string; walletAddress: string }>(`${runBase(id)}/guests`, request)).data,
+      (await post<PreparedRecipient>(`${runBase(id)}/guests`, request)).data,
 
     confirmBatch: (id: string, index: number) => confirm(`${runBatchBase(id, index)}/confirm`),
 

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { createLaunchpadRunsClient } from "./launchpad-runs.js";
+import { createLaunchpadRunsClient, type PreparedRecipient, type RecipientStatus } from "./launchpad-runs.js";
 
 const BASE = "https://portal.test/api/proxy";
 const make = (impl: typeof fetch) => createLaunchpadRunsClient({ baseUrl: BASE, fetchImpl: impl });
@@ -117,10 +117,11 @@ test("the confirm that finishes a run returns its report, and cancel returns the
     quote: null,
     creditsHeld: 10,
     creditsSpent: 10,
-    progress: { wallets: { "a@example.com": "0xa1" }, batches: { "0": { txHash: "0x1", status: "SUCCEEDED" } } },
+    progress: { wallets: { "a@example.com": "READY" }, batches: { "0": { txHash: "0x1", status: "SUCCEEDED" } } },
     createdAt: "2026-12-15T00:00:00.000Z",
     refunded: 0,
     finishedAt: "2026-12-15T01:00:00.000Z",
+    recipients: [{ recipient: "a@example.com", status: "DELIVERED" }],
   };
   const fetchImpl = (async (input: RequestInfo | URL) => {
     const body = String(input).endsWith("/cancel")
@@ -133,5 +134,19 @@ test("the confirm that finishes a run returns its report, and cancel returns the
   const done = await client.certificateEmission.confirmBatch("run1", 0);
   expect(done).toEqual({ pending: false, status: "SUCCEEDED", completed: true, report: report as never });
   expect((await client.confirmBatch("run1", 0)).report?.id).toBe("run1");
-  expect((await client.cancel("run1")).status).toBe("CANCELLED");
+  const cancelled = await client.cancel("run1");
+  expect(cancelled.status).toBe("CANCELLED");
+  const recipients: RecipientStatus[] = cancelled.recipients;
+  expect(recipients).toEqual([{ recipient: "a@example.com", status: "DELIVERED" }]);
+});
+
+test("preparing a recipient answers whether they are ready, without a wallet", async () => {
+  const fetchImpl = (async () => new Response(JSON.stringify({ data: { recipient: "ana@x.com", ready: true } }), { status: 201 })) as unknown as typeof fetch;
+  const client = make(fetchImpl);
+  const prepared: PreparedRecipient[] = [
+    await client.registerGuest("run1", { recipient: "ana@x.com" }),
+    await client.certificateEmission.registerWallet("run1", { recipient: "ana@x.com" }),
+    await client.ticketing.registerWallet("run1", { recipient: "ana@x.com" }),
+  ];
+  for (const p of prepared) expect(p).toEqual({ recipient: "ana@x.com", ready: true });
 });

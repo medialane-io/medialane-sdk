@@ -723,7 +723,7 @@ export interface ApiAdminCollectionClaim extends ApiCollectionClaim {
 
 export interface ApiBusinessProvisioning {
   chain: string;
-  walletAddress: string;
+  ready: true;
 }
 
 export interface ApiWalletActivity {
