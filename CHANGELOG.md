@@ -2,6 +2,17 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.254.0] — 2026-12-15
+
+### Added
+
+- `RunReport.recipients`: each recipient of a finished run with `status` `"DELIVERED"` or `"NOT_DELIVERED"` (`RecipientStatus`).
+
+### Changed
+
+- `business.registerProvisioning` returns `{ chain, ready: true }`; `ApiBusinessProvisioning` no longer has `walletAddress`.
+- A run's `progress.wallets` shows `"READY"` for each recipient whose wallet is prepared, in place of the address.
+
 ## [0.253.0] — 2026-12-15
 
 ### Added

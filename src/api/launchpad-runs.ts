@@ -66,8 +66,18 @@ export type TicketingRun = LaunchpadRunBase & { service: "ip-ticketing"; next?: 
 export type CertificateEmissionRun = LaunchpadRunBase & { service: "certificate-emission"; next?: CertificateEmissionNextStep };
 export type LaunchpadRun = DataTokenizationRun | TicketingRun | CertificateEmissionRun;
 
+export interface RecipientStatus {
+  recipient: string;
+  status: "DELIVERED" | "NOT_DELIVERED";
+}
+
 type Finished<R> = R extends LaunchpadRun
-  ? Omit<R, "status" | "updatedAt" | "next"> & { status: "COMPLETED" | "CANCELLED"; refunded: number; finishedAt: string }
+  ? Omit<R, "status" | "updatedAt" | "next"> & {
+      status: "COMPLETED" | "CANCELLED";
+      refunded: number;
+      finishedAt: string;
+      recipients: RecipientStatus[];
+    }
   : never;
 
 export type RunReport = Finished<LaunchpadRun>;
