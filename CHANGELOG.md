@@ -2,6 +2,13 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.252.0] — 2026-12-14
+
+### Removed
+
+- `createImageProxyHandler`, `readBodyWithCap`, `ImageProxyConfig` and `CappedBody` from `@medialane/sdk/server`. Images load from their own URL.
+- `ALLOWED_IMAGE_CONTENT_TYPES`, `MAX_IMAGE_REDIRECTS` and `MAX_IMAGE_PROXY_BYTES`. `isPrivateHost`, `validateUrl` and `isPrivateOrInsecureUrl` stay.
+
 ## [0.251.0] — 2026-12-12
 
 ### Removed

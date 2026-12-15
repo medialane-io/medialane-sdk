@@ -2,8 +2,6 @@ import { describe, test, expect } from "bun:test";
 import {
   isPrivateHost,
   validateUrl,
-  ALLOWED_IMAGE_CONTENT_TYPES,
-  MAX_IMAGE_PROXY_BYTES,
 } from "./ssrf-guard.js";
 
 test("blocks loopback in every notation", () => {
@@ -80,19 +78,6 @@ test("validateUrl rejects embedded credentials", () => {
 test("validateUrl rejects a private host and unparseable input", () => {
   expect(validateUrl("https://127.0.0.1/a.png")).toHaveProperty("error");
   expect(validateUrl("not a url")).toHaveProperty("error");
-});
-
-test("the content-type allowlist covers the common image types and excludes others", () => {
-  for (const t of ["image/jpeg", "image/png", "image/webp", "image/avif", "image/svg+xml"]) {
-    expect(ALLOWED_IMAGE_CONTENT_TYPES.has(t)).toBe(true);
-  }
-  for (const t of ["text/html", "application/javascript", "application/pdf"]) {
-    expect(ALLOWED_IMAGE_CONTENT_TYPES.has(t)).toBe(false);
-  }
-});
-
-test("the byte cap is 15MB", () => {
-  expect(MAX_IMAGE_PROXY_BYTES).toBe(15 * 1024 * 1024);
 });
 
 describe("every spelling both prior implementations caught", () => {

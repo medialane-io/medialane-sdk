@@ -120,9 +120,6 @@ export {
   isPrivateHost,
   validateUrl,
   isPrivateOrInsecureUrl,
-  ALLOWED_IMAGE_CONTENT_TYPES,
-  MAX_IMAGE_REDIRECTS,
-  MAX_IMAGE_PROXY_BYTES,
 } from "./server/ssrf-guard.js";
 export {
   uploadJsonToBackend,
