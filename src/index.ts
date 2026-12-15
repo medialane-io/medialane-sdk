@@ -42,6 +42,7 @@ export type {
   RunStatus,
   RunReport,
   RecipientStatus,
+  PreparedRecipient,
   RunQuote,
   RunQuoteLine,
   NextStep,
