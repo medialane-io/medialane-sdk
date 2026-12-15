@@ -40,6 +40,7 @@ export type {
   TicketingRun,
   CertificateEmissionRun,
   RunStatus,
+  RunReport,
   RunQuote,
   RunQuoteLine,
   NextStep,

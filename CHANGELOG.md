@@ -2,6 +2,17 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.253.0] — 2026-12-15
+
+### Added
+
+- `RunReport`: the final state of a launchpad run, with `refunded` and `finishedAt`. The confirm that finishes a run returns it in `ConfirmResult.report`, and `cancel` returns it.
+
+### Changed
+
+- A run is deleted when it finishes, so `RunStatus` is `"DRAFT" | "PAID" | "RUNNING"`. `COMPLETED` and `CANCELLED` appear only on a `RunReport`; `FAILED` is removed.
+- `confirmBatch` on the data tokenization client returns `report` like the other confirms.
+
 ## [0.252.0] — 2026-12-14
 
 ### Removed
