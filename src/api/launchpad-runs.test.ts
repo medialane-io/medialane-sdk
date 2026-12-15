@@ -107,3 +107,31 @@ test("data tokenization guests are prepared under the run's guests path", async 
   expect(urls).toEqual([`${base}/guests/resolve`, `${base}/guests`]);
   expect(bodies[1]).toEqual({ recipient: "ana@x.com" });
 });
+
+test("the confirm that finishes a run returns its report, and cancel returns the report", async () => {
+  const report = {
+    id: "run1",
+    service: "certificate-emission",
+    status: "COMPLETED",
+    spec: { guests: ["a@example.com"] },
+    quote: null,
+    creditsHeld: 10,
+    creditsSpent: 10,
+    progress: { wallets: { "a@example.com": "0xa1" }, batches: { "0": { txHash: "0x1", status: "SUCCEEDED" } } },
+    createdAt: "2026-12-15T00:00:00.000Z",
+    refunded: 0,
+    finishedAt: "2026-12-15T01:00:00.000Z",
+  };
+  const fetchImpl = (async (input: RequestInfo | URL) => {
+    const body = String(input).endsWith("/cancel")
+      ? { data: { ...report, status: "CANCELLED" } }
+      : { data: { index: 0, status: "SUCCEEDED", completed: true, refunded: 0, report } };
+    return new Response(JSON.stringify(body), { status: 200 });
+  }) as typeof fetch;
+  const client = createLaunchpadRunsClient({ baseUrl: "https://api.example", fetchImpl });
+
+  const done = await client.certificateEmission.confirmBatch("run1", 0);
+  expect(done).toEqual({ pending: false, status: "SUCCEEDED", completed: true, report: report as never });
+  expect((await client.confirmBatch("run1", 0)).report?.id).toBe("run1");
+  expect((await client.cancel("run1")).status).toBe("CANCELLED");
+});

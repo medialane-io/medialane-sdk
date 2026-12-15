@@ -1,5 +1,5 @@
 import type { FetchLike } from "../utils/fetch.js";
-export type RunStatus = "DRAFT" | "PAID" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
+export type RunStatus = "DRAFT" | "PAID" | "RUNNING";
 
 export interface RunQuoteLine {
   action: string;
@@ -66,6 +66,12 @@ export type TicketingRun = LaunchpadRunBase & { service: "ip-ticketing"; next?: 
 export type CertificateEmissionRun = LaunchpadRunBase & { service: "certificate-emission"; next?: CertificateEmissionNextStep };
 export type LaunchpadRun = DataTokenizationRun | TicketingRun | CertificateEmissionRun;
 
+type Finished<R> = R extends LaunchpadRun
+  ? Omit<R, "status" | "updatedAt" | "next"> & { status: "COMPLETED" | "CANCELLED"; refunded: number; finishedAt: string }
+  : never;
+
+export type RunReport = Finished<LaunchpadRun>;
+
 export const isDataTokenizationRun = (run: LaunchpadRun): run is DataTokenizationRun =>
   run.service === "data-tokenization-erc721";
 
@@ -78,6 +84,7 @@ export interface ConfirmResult {
   pending: boolean;
   status: string;
   completed?: boolean;
+  report?: RunReport;
 }
 
 export class RunRequestError extends Error {
@@ -120,8 +127,8 @@ export function createLaunchpadRunsClient({ baseUrl, fetchImpl = fetch }: Launch
     call<T>(url, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) });
 
   const confirm = async (url: string): Promise<ConfirmResult> => {
-    const { status, data } = await post<{ status: string; completed?: boolean }>(url);
-    return { pending: status === 202, status: data.status, completed: data.completed };
+    const { status, data } = await post<{ status: string; completed?: boolean; report?: RunReport }>(url);
+    return { pending: status === 202, status: data.status, completed: data.completed, report: data.report };
   };
 
   const ticketing = {
@@ -184,7 +191,7 @@ export function createLaunchpadRunsClient({ baseUrl, fetchImpl = fetch }: Launch
     update: async (id: string, spec: unknown) =>
       (await call<LaunchpadRun>(`${runBase(id)}`, { method: "PATCH", body: JSON.stringify({ spec }) })).data,
 
-    cancel: async (id: string) => (await post<LaunchpadRun>(`${runBase(id)}/cancel`)).data,
+    cancel: async (id: string) => (await post<RunReport>(`${runBase(id)}/cancel`)).data,
 
     checkoutWithCredits: async (id: string) =>
       (await post<LaunchpadRun>(`${runBase(id)}/checkout`, { method: "credits" })).data,
@@ -207,12 +214,7 @@ export function createLaunchpadRunsClient({ baseUrl, fetchImpl = fetch }: Launch
     registerGuest: async (id: string, request: WalletRequest) =>
       (await post<{ recipient: string; walletAddress: string }>(`${runBase(id)}/guests`, request)).data,
 
-    confirmBatch: async (id: string, index: number): Promise<ConfirmResult> => {
-      const { status, data } = await post<{ status: string; completed?: boolean }>(
-        `${runBase(id)}/batches/${index}/confirm`,
-      );
-      return { pending: status === 202, status: data.status, completed: data.completed };
-    },
+    confirmBatch: (id: string, index: number) => confirm(`${runBatchBase(id, index)}/confirm`),
 
     confirmCollection: async (id: string): Promise<ConfirmResult> => {
       const { status, data } = await post<{ status: string }>(`${runBase(id)}/collection/confirm`);
