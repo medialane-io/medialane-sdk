@@ -2,6 +2,12 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.255.0] — 2026-12-16
+
+### Changed
+
+- The app gateway passes only the response headers browsers need (`content-type`, `cache-control`, `etag`, `last-modified`, `location`, `retry-after`, `x-request-id`). Internal headers such as `X-Credits-Remaining` stay on the server.
+
 ## [0.254.0] — 2026-12-15
 
 ### Added
