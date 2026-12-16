@@ -2,6 +2,12 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.256.0] — 2026-12-16
+
+### Changed
+
+- `popManageSchema.recipient` accepts an email as well as a Starknet address.
+
 ## [0.255.0] — 2026-12-16
 
 ### Changed
