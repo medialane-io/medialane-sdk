@@ -135,6 +135,17 @@ describe("app gateway", () => {
     expect(signedIn.headers.get("cache-control")).toBeNull();
   });
 
+  test("passes only the response headers a browser needs", async () => {
+    const { handle } = gateway(() => new Response("{}", { headers: {
+      "content-type": "application/json", "cache-control": "no-store", "etag": "\"1\"", "retry-after": "5", "x-request-id": "r1",
+      "x-credits-remaining": "319669", "x-railway-edge": "jfk1", "x-railway-request-id": "abc", "access-control-expose-headers": "X-Credits-Remaining",
+    } }));
+    const res = await handle(req("collections"), ["collections"]);
+    const names: string[] = [];
+    res.headers.forEach((_, name) => names.push(name));
+    expect(names.sort()).toEqual(["cache-control", "content-type", "etag", "retry-after", "x-request-id"]);
+  });
+
   test("a missing key is a 500 and nothing is forwarded", async () => {
     const { handle, seen } = gateway(() => Response.json({}), { apiKey: undefined });
     expect((await handle(req("collections"), ["collections"])).status).toBe(500);

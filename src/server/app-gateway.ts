@@ -16,8 +16,8 @@ const DROPPED_REQUEST_HEADERS = new Set([
   "transfer-encoding", "upgrade", "host", "content-length", "accept-encoding", "cookie",
   "x-api-key", "x-app-id", "x-app-secret", "x-account-session", "authorization",
 ]);
-const DROPPED_RESPONSE_HEADERS = new Set([
-  "connection", "keep-alive", "transfer-encoding", "content-length", "content-encoding", "set-cookie",
+const PASSED_RESPONSE_HEADERS = new Set([
+  "content-type", "cache-control", "etag", "last-modified", "location", "retry-after", "x-request-id",
 ]);
 
 export interface AppGatewayConfig {
@@ -98,7 +98,7 @@ export function createAppGateway(config: AppGatewayConfig): (req: Request, path:
 
     const out = new Headers();
     res.headers.forEach((v, k) => {
-      if (!DROPPED_RESPONSE_HEADERS.has(k.toLowerCase())) out.set(k, v);
+      if (PASSED_RESPONSE_HEADERS.has(k.toLowerCase())) out.set(k, v);
     });
 
     if (method === "POST" && res.ok && SIGN_IN_PATHS.has(joined)) {
