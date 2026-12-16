@@ -158,3 +158,11 @@ describe("transfer and funding requests may carry the client's own build", () =>
     expect(((S[name] as ZodTypeAny).parse({ ...body, built }) as { built?: unknown }).built).toEqual(built);
   });
 });
+
+describe("popManageSchema recipient", () => {
+  test("is a wallet address or an email", () => {
+    expect(S.popManageSchema.safeParse({ owner: A, collection: B, action: "issue", recipient: A }).success).toBe(true);
+    expect(S.popManageSchema.safeParse({ owner: A, collection: B, action: "issue", recipient: "ana@example.com" }).success).toBe(true);
+    expect(S.popManageSchema.safeParse({ owner: A, collection: B, action: "issue", recipient: "ana" }).success).toBe(false);
+  });
+});

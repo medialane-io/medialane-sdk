@@ -273,7 +273,7 @@ export const popManageSchema = z.object({
   owner: address,
   collection: address,
   action: z.enum(["issue", "set_allowlist_root"]),
-  recipient: address.optional(),
+  recipient: z.union([address, z.email()]).optional(),
   tokenUri: z.string().optional(),
   root: felt.optional(),
 });
