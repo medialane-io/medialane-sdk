@@ -1,6 +1,7 @@
 import { cairo, shortString, type ProviderInterface } from "starknet";
 import { getStarknetCoordinates } from "../chains.js";
 import { normalizeAddress } from "../utils/address.js";
+import { readLicenseOrigin } from "./asset-events.js";
 
 export type AssetFamily = "ip-nft" | "edition" | "pop" | "drop" | "ticket" | "membership" | "license" | "external";
 
@@ -96,7 +97,20 @@ function tierWindow(felts: string[] | null): AssetOrigin["window"] {
   return { start, end };
 }
 
-async function externalStandard(view: ReturnType<typeof viewOf>): Promise<AssetOrigin["standard"]> {
+const FAMILY_STANDARD: Record<Exclude<AssetFamily, "external">, "ERC721" | "ERC1155"> = {
+  "ip-nft": "ERC721",
+  edition: "ERC1155",
+  pop: "ERC721",
+  drop: "ERC721",
+  ticket: "ERC1155",
+  membership: "ERC1155",
+  license: "ERC721",
+};
+
+/** The token standard: fixed per Medialane family, asked through SRC5 for any other contract. */
+export async function familyStandard(provider: CallProvider, contract: string, family: AssetFamily): Promise<AssetOrigin["standard"]> {
+  if (family !== "external") return FAMILY_STANDARD[family];
+  const view = viewOf(provider, normalizeAddress("STARKNET", contract));
   const [is721, is1155] = await Promise.all([view("supports_interface", [SRC5_ERC721]), view("supports_interface", [SRC5_ERC1155])]);
   if (is721?.[0] && BigInt(is721[0]) === 1n) return "ERC721";
   if (is1155?.[0] && BigInt(is1155[0]) === 1n) return "ERC1155";
@@ -113,7 +127,7 @@ export async function readAssetOrigin(provider: OriginProvider, contract: string
   const [name, symbol] = await Promise.all([view("name"), view("symbol")]);
   const origin: AssetOrigin = {
     family,
-    standard: null,
+    standard: await familyStandard(provider, contractAddress, family),
     creator: null,
     createdAt: null,
     collection: { address: contractAddress, name: decodeText(name), symbol: decodeText(symbol) },
@@ -126,21 +140,21 @@ export async function readAssetOrigin(provider: OriginProvider, contract: string
     case "ip-nft":
     case "edition": {
       const [creator, registeredAt] = await Promise.all([view("get_token_creator", idCalldata), view("get_token_registered_at", idCalldata)]);
-      return { ...origin, standard: family === "ip-nft" ? "ERC721" : "ERC1155", creator: address(creator?.[0]), createdAt: seconds(registeredAt?.[0]) };
+      return { ...origin, creator: address(creator?.[0]), createdAt: seconds(registeredAt?.[0]) };
     }
     case "pop":
     case "drop": {
       const organizer = await view("organizer");
-      return { ...origin, standard: "ERC721", creator: address(organizer?.[0]), soulbound: family === "pop" };
+      return { ...origin, creator: address(organizer?.[0]), soulbound: family === "pop" };
     }
     case "ticket":
     case "membership": {
       const [owner, tier] = await Promise.all([view("owner"), view(family === "ticket" ? "get_ticket" : "get_membership", idCalldata)]);
-      return { ...origin, standard: "ERC1155", creator: address(owner?.[0]), window: tierWindow(tier) };
+      return { ...origin, creator: address(owner?.[0]), window: tierWindow(tier) };
     }
     case "license":
-      return { ...origin, standard: "ERC721" };
+      return { ...origin, ...(await readLicenseOrigin(provider, tokenId)) };
     case "external":
-      return { ...origin, standard: await externalStandard(view) };
+      return origin;
   }
 }
