@@ -39,6 +39,30 @@ export const creatorCoinGuaranteesSchema = z.object({
   liquidityPositionId: z.string().nullable(),
 });
 
+export const assetOriginSchema = z.object({
+  family: z.enum(["ip-nft", "edition", "pop", "drop", "ticket", "membership", "license", "external"]),
+  standard: z.enum(["ERC721", "ERC1155"]).nullable(),
+  creator: z.string().nullable(),
+  createdAt: z.number().nullable(),
+  collection: z.object({ address: z.string(), name: z.string().nullable(), symbol: z.string().nullable() }),
+  soulbound: z.boolean(),
+  window: z.object({ start: z.number().nullable(), end: z.number().nullable() }).nullable(),
+  license: z
+    .object({
+      asset: z.object({ contract: z.string(), tokenId: z.string() }),
+      expiresAt: z.number().nullable(),
+      transferable: z.boolean(),
+    })
+    .nullable(),
+});
+
+export const assetArrivalSchema = z.object({
+  from: z.string(),
+  operator: z.string().nullable(),
+  at: z.number(),
+  minted: z.boolean(),
+});
+
 export const dataEnvelope = <T extends z.ZodTypeAny>(schema: T) => z.object({ data: schema });
 
 export const apiErrorBodySchema = z.object({

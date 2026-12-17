@@ -14,6 +14,8 @@ export {
   tierOnchainSchema,
   popClaimInfoSchema,
   creatorCoinGuaranteesSchema,
+  assetOriginSchema,
+  assetArrivalSchema,
   dataEnvelope,
   apiErrorBodySchema,
 } from "./chainReads.js";

@@ -14,6 +14,8 @@ describe("public app routes", () => {
     ["GET", `coins/${A}/guarantees`],
     ["GET", `pop/${A}/claim-info`],
     ["GET", `drops/${A}/state`],
+    ["GET", `assets/${A}/7/origin`],
+    ["GET", "assets/origins"],
     ["GET", `club/${A}/1/member/${A}`],
     ["GET", "auth/email/exists"],
     ["POST", "auth/email/register-account"],

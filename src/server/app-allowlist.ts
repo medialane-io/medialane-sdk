@@ -4,6 +4,8 @@ export const BASE_APP_ALLOW: Readonly<Record<"GET" | "POST" | "PATCH", RegExp[]>
     /^accounts$/,
     /^activities$/,
     /^activities\/[^/]+$/,
+    /^assets\/[^/]+\/[^/]+\/origin$/,
+    /^assets\/origins$/,
     /^club\/[^/]+\/[^/]+$/,
     /^club\/[^/]+\/[^/]+\/member\/[^/]+$/,
     /^coins$/,

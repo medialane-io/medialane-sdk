@@ -21,6 +21,12 @@ test("every intent kind can be created, signed, confirmed and read", () => {
   expect(allowed(BASE_APP_ALLOW, "GET", "intents/abc-123")).toBe(true);
 });
 
+test("an asset's origin is readable, one asset or a batch", () => {
+  expect(allowed(BASE_APP_ALLOW, "GET", "assets/0xabc/7/origin")).toBe(true);
+  expect(allowed(BASE_APP_ALLOW, "GET", "assets/origins")).toBe(true);
+  expect(allowed(BASE_APP_ALLOW, "GET", "assets/0xabc/7")).toBe(false);
+});
+
 test("internal and admin routes are never allowed", () => {
   for (const method of ["GET", "POST", "PATCH", "DELETE"]) {
     for (const path of ["portal/me", "portal/keys", "portal/usage", "portal/webhooks", "business/provisioning"]) {
