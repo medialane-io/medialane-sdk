@@ -9,7 +9,11 @@ const CONTRACT = "0xc0ffee";
 const SRC5_ERC721 = "0x33eb2f84c309543403fd69f0d0f363781ef06ef6faeb0131ff16ea3175bd943";
 const SRC5_ERC1155 = "0x6114a8f75559e1b39fcba08ce02961a1aa082d9256a158dd3e64964e4b1b52";
 
-type Reads = Record<string, string[] | ((calldata: string[]) => string[])>;
+type Reads = Record<string, string[] | ((calldata: string[]) => string[]) | Error>;
+
+/** What starknet.js throws when the node runs the call and the contract refuses it (RPC CONTRACT_ERROR). */
+const contractError = (entrypoint: string) =>
+  Object.assign(new Error(`RPC: starknet_call with params {} 40: Contract error: ${entrypoint}`), { name: "RpcError", baseError: { code: 40, message: "Contract error" } });
 
 function provider(classHash: string, reads: Reads) {
   const calls: { entrypoint: string; calldata: string[] }[] = [];
@@ -19,7 +23,8 @@ function provider(classHash: string, reads: Reads) {
     callContract: async ({ entrypoint, calldata }: { entrypoint: string; calldata: string[] }) => {
       calls.push({ entrypoint, calldata });
       const r = reads[entrypoint];
-      if (!r) throw new Error(`Contract error: ${entrypoint} reverted`);
+      if (!r) throw contractError(entrypoint);
+      if (r instanceof Error) throw r;
       return typeof r === "function" ? r(calldata) : r;
     },
     getEvents: async () => ({ events: [] }),
@@ -110,6 +115,17 @@ describe("readAssetOrigin", () => {
   test("a reverted view call nulls that field only", async () => {
     const o = await readAssetOrigin(provider(SN.ipNftClassHash, { ...named, get_token_registered_at: ["0x65"] }) as never, CONTRACT, "7");
     expect([o.creator, o.createdAt, o.collection.name]).toEqual([null, 101, "Kittens"]);
+  });
+
+  test("a view the node cannot answer fails the read instead of reading as missing", async () => {
+    const p = provider(SN.ipNftClassHash, { ...named, get_token_creator: new TypeError("fetch failed"), get_token_registered_at: ["0x65"] });
+    await expect(readAssetOrigin(p as never, CONTRACT, "7")).rejects.toThrow("fetch failed");
+  });
+
+  test("a rate-limited view fails the read too", async () => {
+    const limited = Object.assign(new Error("RPC: 429"), { name: "RpcError", baseError: { code: 429, message: "Too many requests" } });
+    const p = provider(SN.ipNftClassHash, { ...named, get_token_creator: limited, get_token_registered_at: ["0x65"] });
+    await expect(readAssetOrigin(p as never, CONTRACT, "7")).rejects.toThrow("429");
   });
 
   test("a shortstring name is decoded when the contract does not return a ByteArray", async () => {

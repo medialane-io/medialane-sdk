@@ -19,7 +19,7 @@ function provider(classHash: string, pages: Ev[][], times: Record<number, number
   return {
     filters,
     getClassHashAt: async () => classHash,
-    callContract: async () => { throw new Error("no view"); },
+    callContract: async () => { throw Object.assign(new Error("Contract error"), { baseError: { code: 40, message: "Contract error" } }); },
     getEvents: async (f: Filter) => {
       filters.push(f);
       const wanted = f.keys[0]![0]!;

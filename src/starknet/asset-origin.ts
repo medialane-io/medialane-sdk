@@ -61,13 +61,26 @@ export async function detectAssetFamily(provider: Pick<ProviderInterface, "getCl
   return "external";
 }
 
-/** A view call that reverts gives null: one missing field never hides the rest. */
+/** RPC codes for a call the node ran and the contract refused: CONTRACT_NOT_FOUND, ENTRYPOINT_NOT_FOUND, CONTRACT_ERROR. */
+const REFUSED = new Set([20, 21, 40]);
+
+/** Read by code, not class: the provider may come from another copy of starknet.js. */
+function refused(err: unknown): boolean {
+  const code = (err as { baseError?: { code?: unknown } } | null)?.baseError?.code;
+  return typeof code === "number" && REFUSED.has(code);
+}
+
+/**
+ * A view the contract refuses gives null, so one missing field never hides the rest. A call the node could not
+ * answer (network, rate limit) throws: an unknown is not the same as nothing there.
+ */
 function viewOf(provider: CallProvider, contractAddress: string) {
   return async (entrypoint: string, calldata: string[] = []): Promise<string[] | null> => {
     try {
       return await provider.callContract({ contractAddress, entrypoint, calldata });
-    } catch {
-      return null;
+    } catch (err) {
+      if (refused(err)) return null;
+      throw err;
     }
   };
 }
