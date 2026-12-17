@@ -5,6 +5,11 @@ import type { DropOnchain } from "../../starknet/drop-state.js";
 import { dropStateFromWire } from "../../contract/drop-state.js";
 import type { DropStateWire } from "../../contract/chainReads.js";
 import type { ApiTierOnchain } from "../../types/api.js";
+import type { AssetOrigin } from "../../starknet/asset-origin.js";
+import type { AssetArrival } from "../../starknet/asset-events.js";
+
+/** The most ids one origins request carries; the backend refuses more. */
+export const ASSET_ORIGINS_BATCH = 20;
 
 export interface ChainReadsApi {
   ticket(contract: string, tokenId: string): Promise<ApiTierOnchain>;
@@ -15,6 +20,8 @@ export interface ChainReadsApi {
   coinGuarantees(contract: string): Promise<CreatorCoinGuarantees | null>;
   popClaimInfo(collection: string): Promise<PopClaimInfo | null>;
   dropState(contract: string): Promise<DropOnchain | null>;
+  assetOrigin(contract: string, tokenId: string, opts?: { holder?: string }): Promise<{ origin: AssetOrigin; arrival: AssetArrival | null } | null>;
+  assetOrigins(ids: ReadonlyArray<{ contract: string; tokenId: string }>): Promise<(AssetOrigin | null)[]>;
 }
 
 export function createChainReadsApi(t: Transport): ChainReadsApi {
@@ -31,6 +38,21 @@ export function createChainReadsApi(t: Transport): ChainReadsApi {
     async dropState(contract) {
       const wire = await data<DropStateWire | null>(`/v1/drops/${t.addr(contract)}/state`);
       return wire ? dropStateFromWire(wire) : null;
+    },
+    assetOrigin: (contract, tokenId, opts = {}) =>
+      t.get<{ data: { origin: AssetOrigin; arrival: AssetArrival | null } | null }>(
+        `/v1/assets/${t.addr(contract)}/${tokenId}/origin`,
+        opts.holder ? { holder: t.addr(opts.holder) } : undefined,
+      ).then((r) => r.data),
+    async assetOrigins(ids) {
+      const chunks: (typeof ids)[] = [];
+      for (let i = 0; i < ids.length; i += ASSET_ORIGINS_BATCH) chunks.push(ids.slice(i, i + ASSET_ORIGINS_BATCH));
+      const pages = await Promise.all(
+        chunks.map((chunk) =>
+          data<(AssetOrigin | null)[]>(`/v1/assets/origins?ids=${chunk.map((id) => `${t.addr(id.contract)}:${id.tokenId}`).join(",")}`),
+        ),
+      );
+      return pages.flat();
     },
   };
 }

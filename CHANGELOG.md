@@ -2,6 +2,15 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.257.0] — 2026-12-17
+
+### Added
+
+- `readAssetOrigin(provider, contract, tokenId)` reads an asset's family, standard, creator or issuer, creation time, collection name and symbol, ticket or membership window and sponsorship license from the chain. The family is detected from the contract's class hash.
+- `readAssetArrival(provider, contract, tokenId, holder)` reads the latest transfer to a holder from the token's events: sender, operator (ERC-1155), time and whether it was a mint.
+- `client.chainReads.assetOrigin(contract, tokenId, { holder })` and `client.chainReads.assetOrigins(ids)` (requests of 20 ids); `assetOriginSchema`, `assetArrivalSchema`.
+- `BASE_APP_ALLOW` allows `GET assets/{contract}/{tokenId}/origin` and `GET assets/origins`.
+
 ## [0.256.0] — 2026-12-16
 
 ### Changed
