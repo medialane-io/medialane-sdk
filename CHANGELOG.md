@@ -2,6 +2,12 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.258.0] — 2026-12-18
+
+### Changed
+
+- `readAssetArrival` reads newest blocks first: a window of 100,000 blocks from the chain head, then windows twice as large going back to the family's first block, stopping at the first window that holds a transfer to the holder. A node's cost grows with the blocks it scans, so a recent arrival takes one read instead of a scan from the family's first block (about 3 s instead of about 70 s on mainnet).
+
 ## [0.257.0] — 2026-12-17
 
 ### Added
