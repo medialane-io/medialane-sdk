@@ -29,14 +29,14 @@ const idKeys = (tokenId: string) => {
 };
 
 /** Every event matching the filter, following continuation tokens; ascending block order as the node returns it. */
-async function allEvents(provider: OriginProvider, address: string, fromBlock: number, keys: string[][]): Promise<EmittedEvent[]> {
+async function allEvents(provider: OriginProvider, address: string, fromBlock: number, keys: string[][], toBlock?: number): Promise<EmittedEvent[]> {
   const out: EmittedEvent[] = [];
   let continuation_token: string | undefined;
   do {
     const page = (await provider.getEvents({
       address,
       from_block: { block_number: fromBlock },
-      to_block: "latest",
+      to_block: toBlock === undefined ? "latest" : { block_number: toBlock },
       keys,
       chunk_size: 100,
       ...(continuation_token ? { continuation_token } : {}),
@@ -53,32 +53,56 @@ function batchHasId(data: string[], id: bigint): boolean {
   return false;
 }
 
+/** The newest window read first. A node's cost grows with the blocks it scans, and most assets reached their holder recently. */
+const NEWEST_WINDOW = 100_000;
+
+/**
+ * Reads block windows from the chain head back to `fromBlock`, each twice the size of the one after it,
+ * and returns the first match: the newest, since later windows are older.
+ */
+async function newestFirst<T>(provider: OriginProvider, fromBlock: number, read: (from: number, to?: number) => Promise<T | null>): Promise<T | null> {
+  const head = Number((await provider.getBlockWithTxHashes("latest") as { block_number?: number }).block_number);
+  if (!Number.isFinite(head)) return read(fromBlock);
+  let size = NEWEST_WINDOW;
+  for (let to = head; to >= fromBlock; size *= 2) {
+    const from = Math.max(fromBlock, to - size + 1);
+    const found = await read(from, to);
+    if (found) return found;
+    to = from - 1;
+  }
+  return null;
+}
+
 export async function readAssetArrival(provider: OriginProvider, contract: string, tokenId: string, holder: string): Promise<AssetArrival | null> {
   const address = normalizeAddress("STARKNET", contract);
-  const to = normalizeAddress("STARKNET", holder);
+  const recipient = normalizeAddress("STARKNET", holder);
   const family = await detectAssetFamily(provider, address);
   const fromBlock = ASSET_FAMILY_START_BLOCK[family];
   const id = BigInt(tokenId);
 
-  let latest: { event: EmittedEvent; from: string; operator: string | null } | null = null;
-  const keep = (event: EmittedEvent, from: string, operator: string | null) => {
-    if (!latest || (event.block_number ?? 0) >= (latest.event.block_number ?? 0)) latest = { event, from, operator };
-  };
+  type Found = { event: EmittedEvent; from: string; operator: string | null };
+  const erc1155 = (await familyStandard(provider, address, family)) === "ERC1155";
 
-  if ((await familyStandard(provider, address, family)) === "ERC1155") {
-    const [singles, batches] = await Promise.all([
-      allEvents(provider, address, fromBlock, [[TRANSFER_SINGLE], [], [], [to]]),
-      allEvents(provider, address, fromBlock, [[TRANSFER_BATCH], [], [], [to]]),
-    ]);
-    for (const e of singles) if (u256(e.data[0], e.data[1]) === id) keep(e, e.keys[2]!, e.keys[1]!);
-    for (const e of batches) if (batchHasId(e.data, id)) keep(e, e.keys[2]!, e.keys[1]!);
-  } else {
-    for (const e of await allEvents(provider, address, fromBlock, [[TRANSFER], [], [to], ...idKeys(tokenId).map((k) => [k])])) {
-      keep(e, e.keys[1]!, null);
+  const found = await newestFirst(provider, fromBlock, async (from, toBlock): Promise<Found | null> => {
+    let latest: Found | null = null;
+    const keep = (event: EmittedEvent, sender: string, operator: string | null) => {
+      if (!latest || (event.block_number ?? 0) >= (latest.event.block_number ?? 0)) latest = { event, from: sender, operator };
+    };
+    if (erc1155) {
+      const [singles, batches] = await Promise.all([
+        allEvents(provider, address, from, [[TRANSFER_SINGLE], [], [], [recipient]], toBlock),
+        allEvents(provider, address, from, [[TRANSFER_BATCH], [], [], [recipient]], toBlock),
+      ]);
+      for (const e of singles) if (u256(e.data[0], e.data[1]) === id) keep(e, e.keys[2]!, e.keys[1]!);
+      for (const e of batches) if (batchHasId(e.data, id)) keep(e, e.keys[2]!, e.keys[1]!);
+    } else {
+      for (const e of await allEvents(provider, address, from, [[TRANSFER], [], [recipient], ...idKeys(tokenId).map((k) => [k])], toBlock)) {
+        keep(e, e.keys[1]!, null);
+      }
     }
-  }
+    return latest;
+  });
 
-  const found = latest as { event: EmittedEvent; from: string; operator: string | null } | null;
   if (!found) return null;
   const block = await provider.getBlockWithTxHashes(found.event.block_number ?? "latest");
   return {

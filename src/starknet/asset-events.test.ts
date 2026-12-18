@@ -27,7 +27,27 @@ function provider(classHash: string, pages: Ev[][], times: Record<number, number
       const events = (pages[page] ?? []).filter((e) => BigInt(e.keys[0]!) === BigInt(wanted));
       return { events, continuation_token: page + 1 < pages.length ? String(page + 1) : undefined };
     },
-    getBlockWithTxHashes: async (block: number) => ({ timestamp: times[block] ?? block * 10 }),
+    getBlockWithTxHashes: async (block: number | "latest") => (block === "latest" ? { block_number: HEAD, timestamp: 0 } : { timestamp: times[block] ?? block * 10 }),
+  };
+}
+
+const HEAD = 20_000_000;
+
+/** A provider that honours block ranges, recording each range read. */
+function ranged(classHash: string, events: Ev[]) {
+  const reads: [number, number][] = [];
+  return {
+    reads,
+    getClassHashAt: async () => classHash,
+    callContract: async () => { throw Object.assign(new Error("Contract error"), { baseError: { code: 40, message: "Contract error" } }); },
+    getEvents: async (f: Filter & { to_block: { block_number: number } | "latest" }) => {
+      const from = f.from_block.block_number;
+      const to = f.to_block === "latest" ? HEAD : f.to_block.block_number;
+      reads.push([from, to]);
+      const wanted = BigInt(f.keys[0]![0]!);
+      return { events: events.filter((e) => BigInt(e.keys[0]!) === wanted && e.block_number >= from && e.block_number <= to) };
+    },
+    getBlockWithTxHashes: async (block: number | "latest") => (block === "latest" ? { block_number: HEAD, timestamp: 0 } : { timestamp: block * 10 }),
   };
 }
 
@@ -46,7 +66,6 @@ describe("readAssetArrival", () => {
     const p = provider(SN.ipNftClassHash, [[transfer721("0x0", HOLDER, 7, 10), transfer721("0xbb", HOLDER, 7, 30)]]);
     expect(await readAssetArrival(p as never, NFT, "7", HOLDER)).toEqual({ from: pad("0xbb"), operator: null, at: 300, minted: false });
     expect(p.filters[0]!.keys).toEqual([[sel("Transfer")], [], [pad(HOLDER)], ["0x7"], ["0x0"]]);
-    expect(p.filters[0]!.from_block).toEqual({ block_number: Math.min(SN.collection721StartBlock, SN.dataTokenization721StartBlock) });
   });
 
   test("a mint has minted true and from 0x0", async () => {
@@ -72,6 +91,33 @@ describe("readAssetArrival", () => {
 
   test("no transfer to the holder gives null", async () => {
     expect(await readAssetArrival(provider(SN.ipNftClassHash, [[]]) as never, NFT, "7", HOLDER)).toBeNull();
+  });
+
+  test("a recent arrival is found in one read of the newest blocks", async () => {
+    const p = ranged(SN.ipNftClassHash, [transfer721("0x0", HOLDER, 7, HEAD - 500)]);
+    expect((await readAssetArrival(p as never, NFT, "7", HOLDER))?.at).toBe((HEAD - 500) * 10);
+    expect(p.reads).toEqual([[HEAD - 99_999, HEAD]]);
+  });
+
+  test("older arrivals are searched in windows that double back, stopping at the first that holds one", async () => {
+    const p = ranged(SN.ipNftClassHash, [transfer721("0x0", HOLDER, 7, HEAD - 5_000_000), transfer721("0xbb", HOLDER, 7, HEAD - 250_000)]);
+    const arrival = await readAssetArrival(p as never, NFT, "7", HOLDER);
+    expect([arrival?.from, arrival?.at]).toEqual([pad("0xbb"), (HEAD - 250_000) * 10]);
+    expect(p.reads).toEqual([[HEAD - 99_999, HEAD], [HEAD - 299_999, HEAD - 100_000]]);
+  });
+
+  test("the search stops at the family's first block", async () => {
+    const start = Math.min(SN.collection721StartBlock, SN.dataTokenization721StartBlock);
+    const p = ranged(SN.ipNftClassHash, []);
+    expect(await readAssetArrival(p as never, NFT, "7", HOLDER)).toBeNull();
+    expect(p.reads.at(-1)![0]).toBe(start);
+    expect(p.reads.every(([from, to]) => from >= start && from <= to)).toBe(true);
+    expect(p.reads.length).toBeLessThan(10);
+  });
+
+  test("ERC-1155: a window holding only other ids keeps the search going", async () => {
+    const p = ranged(SN.collection1155ClassHash, [single("0x9", "0x0", HOLDER, 5, HEAD - 10), single("0x9", "0x0", HOLDER, 7, HEAD - 150_000)]);
+    expect((await readAssetArrival(p as never, NFT, "7", HOLDER))?.at).toBe((HEAD - 150_000) * 10);
   });
 });
 
