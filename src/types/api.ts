@@ -743,15 +743,6 @@ export interface ApiWalletActivity {
   amountOut: string | null;
 }
 
-export interface ApiRewardsBadge {
-  key: string;
-  name: string;
-  description: string;
-  icon: string;
-  color: string;
-  category: string;
-}
-
 export interface ApiRewardsLevel {
   level: number;
   name: string;
@@ -769,7 +760,6 @@ export interface ApiUserRewards {
   nextLevel: { level: number; name: string; xpRequired: number } | null;
   progressPct: number;
   breakdown: Record<string, number>;
-  badges: ApiRewardsBadge[];
   computedAt: string | null;
 }
 
@@ -787,7 +777,6 @@ export interface ApiRewardsLeaderboardEntry {
 export interface ApiRewardsConfig {
   levels: ApiRewardsLevel[];
   actions: { type: string; label: string; xp: number; dailyCap: number | null }[];
-  badges: ApiRewardsBadge[];
 }
 
 export interface ApiRewardsBatchEntry {
@@ -796,16 +785,6 @@ export interface ApiRewardsBatchEntry {
   currentLevel: number;
   currentLevelName: string;
   badgeColor: string;
-}
-
-export interface ApiPointEvent {
-  id: string;
-  actionType: string;
-  xp: number;
-  multiplier: number;
-  finalXp: number;
-  txHash: string | null;
-  createdAt: string;
 }
 
 export interface ApiPlatformStats {

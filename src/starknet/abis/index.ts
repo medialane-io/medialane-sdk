@@ -9,6 +9,7 @@ export { IPCollection1155ABI } from "./ipCollection1155.js";
 export { IPCollectionABI } from "./ipCollection.js";
 export { IPNftABI } from "./ipNft.js";
 export { CreatorCoinFactoryABI } from "./creatorCoinFactory.js";
+export { NFTCommentsABI } from "./nftComments.js";
 export { IPTicketCollectionABI } from "./ipTicketCollection.js";
 export { IPTicketCollectionFactoryABI } from "./ipTicketCollectionFactory.js";
 export { IPClubFactoryABI } from "./ipClubFactory.js";

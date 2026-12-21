@@ -31,17 +31,9 @@ test("getRewardsLeaderboard builds paging params", async () => {
   expect(calls[0]).toContain("/v1/rewards?page=3&limit=25");
 });
 
-test("getRewardsEvents hits /:address/events with paging", async () => {
-  const calls: string[] = [];
-  mockFetch(calls, { data: [], meta: { page: 1, limit: 20, total: 0 } });
-  const c = new ApiClient({ baseUrl: "https://api.test", apiKey: "ml_live_x" });
-  await c.rewards.events("0x1");
-  expect(calls[0]).toContain(`/v1/rewards/${PADDED_1}/events?page=1&limit=20`);
-});
-
 test("getRewardsConfig unwraps data", async () => {
   const calls: string[] = [];
-  mockFetch(calls, { data: { levels: [], actions: [], badges: [] } });
+  mockFetch(calls, { data: { levels: [], actions: [] } });
   const c = new ApiClient({ baseUrl: "https://api.test", apiKey: "ml_live_x" });
   const config = await c.rewards.config();
   expect(calls[0]).toContain("/v1/rewards/config");

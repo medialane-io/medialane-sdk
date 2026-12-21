@@ -2,6 +2,17 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.259.0] — 2026-12-21
+
+### Added
+
+- `NFTCommentsABI`, the ABI of the on-chain comments contract, exported from `@medialane/sdk/starknet` with the other contract ABIs.
+
+### Removed
+
+- Reward badges: the `ApiRewardsBadge` type, `ApiUserRewards.badges` and `ApiRewardsConfig.badges`. The rewards API no longer serves badges.
+- Reward point history: `rewards.events()` and the `ApiPointEvent` type, with the `rewards/:address/events` route in the app allowlist. XP is read from Medialane contracts on-chain and no per-action history is kept.
+
 ## [0.258.0] — 2026-12-18
 
 ### Changed

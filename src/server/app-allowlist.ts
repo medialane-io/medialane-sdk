@@ -40,7 +40,6 @@ export const BASE_APP_ALLOW: Readonly<Record<"GET" | "POST" | "PATCH", RegExp[]>
     /^remix-offers\/[^/]+$/,
     /^rewards$/,
     /^rewards\/[^/]+$/,
-    /^rewards\/[^/]+\/events$/,
     /^rewards\/batch$/,
     /^rewards\/config$/,
     /^search$/,
