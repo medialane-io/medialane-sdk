@@ -3,6 +3,7 @@ import type { ResolvedConfig } from "../../config.js";
 import { getTokenByAddress, parseAmount } from "../../utils/token.js";
 import { buildCancelTypedData, buildListingOrder, buildOfferOrder } from "../marketplace/build.js";
 import { buildCancel1155TypedData, buildListing1155Order, buildOffer1155Order } from "../marketplace1155/build.js";
+import { generateSalt } from "../marketplace/utils.js";
 import type { BuiltIntent, IntentDefinition } from "./build.js";
 
 export const ORDER_START_WINDOW_SECONDS = 300;
@@ -113,7 +114,14 @@ function listing721(
   return { typedData, calls: [approveNft(p.nftContract, marketplace, p.tokenId), registerOrder(marketplace)] };
 }
 
+const withOrderTiming = <P extends OrderTiming>(params: P): P => ({
+  ...params,
+  salt: params.salt ?? generateSalt(),
+  startTime: params.startTime ?? Math.floor(Date.now() / 1000) + ORDER_START_DELAY_SECONDS,
+});
+
 export const listingIntent: IntentDefinition<ListingIntentParams, OrderInputs> = {
+  prepare: withOrderTiming,
   inputs: (p, readers) => orderInputs(p.offerer, p.amount != null ? "ERC1155" : "ERC721", p.nftContract, p.tokenId, readers),
   build(p, inputs, config) {
     const priceWei = priceInWei(p.price, p.currency);
@@ -146,6 +154,7 @@ export const listingIntent: IntentDefinition<ListingIntentParams, OrderInputs> =
 };
 
 export const offerIntent: IntentDefinition<OfferIntentParams, OrderInputs> = {
+  prepare: withOrderTiming,
   inputs: (p, readers) => orderInputs(p.offerer, p.tokenStandard === "ERC1155" ? "ERC1155" : "ERC721", p.nftContract, p.tokenId, readers),
   build(p, inputs, config) {
     const priceWei = priceInWei(p.price, p.currency);
@@ -185,6 +194,7 @@ export const cancelIntent: IntentDefinition<CancelIntentParams, { is1155: boolea
 };
 
 export const counterOfferIntent: IntentDefinition<CounterOfferIntentParams, CounterOfferInputs> = {
+  prepare: withOrderTiming,
   async inputs(p, readers) {
     const original = await readers.orderOf(p.originalOrderHash);
     if (!original) throw new Error("The original order can't be found");

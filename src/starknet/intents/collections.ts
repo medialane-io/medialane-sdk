@@ -10,13 +10,13 @@ import type { ResolvedConfig } from "../../config.js";
 import { getService } from "../../services/registry.js";
 import type { CollectionServiceId, IntentParamsByKind, MintServiceId, TierServiceId } from "../../types/api.js";
 import { normalizeAddress } from "../../utils/address.js";
-import { getListableTokens } from "../../utils/token.js";
-import { POPCollectionABI } from "../abis/index.js";
+import { getTokenByAddress } from "../../utils/token.js";
 import { encodeByteArray } from "../bytearray.js";
 import { dropCalls } from "../drop-calls.js";
-import { clubCalls, editionCalls, popFactoryCalls, populateCall, ticketCalls } from "../service-calls.js";
+import { popCalls } from "../pop-claim.js";
+import { clubCalls, editionCalls, popFactoryCalls, ticketCalls } from "../service-calls.js";
 import type { IntentDefinition } from "./build.js";
-import { IntentParamsError } from "./params-error.js";
+import { IntentParamsError, required } from "./params-error.js";
 
 type CreateCollection = IntentParamsByKind["create-collection"];
 type CreateTier = IntentParamsByKind["create-tier"];
@@ -33,11 +33,6 @@ const u256 = (value: string): [string, string] => {
   const u = cairo.uint256(value);
   return [u.low.toString(), u.high.toString()];
 };
-
-function required<T>(value: T | null | undefined | "", message: string): T {
-  if (value === undefined || value === null || value === "") throw new IntentParamsError(message);
-  return value as T;
-}
 
 /** The contract that holds a registry service's collections. */
 function registryOf(service: string | undefined, contract: string | undefined, config: ResolvedConfig): string {
@@ -58,8 +53,7 @@ function createDrop(p: CreateCollection): Call {
   const maxSupply = required(p.maxSupply, "maxSupply and terms are required for a drop");
   const terms = required(p.terms, "maxSupply and terms are required for a drop");
   if (terms.endTime !== 0 && terms.endTime <= terms.startTime) throw new IntentParamsError("The sale must end after it starts");
-  const listable = getListableTokens().some((token) => addr(token.address) === addr(terms.paymentToken));
-  if (BigInt(terms.price) > 0n && !listable) throw new IntentParamsError("Unknown payment token");
+  if (BigInt(terms.price) > 0n && !getTokenByAddress(terms.paymentToken)?.listable) throw new IntentParamsError("Unknown payment token");
   return dropCalls.create(STARKNET_DROP_FACTORY_CONTRACT, { ...named(p), maxSupply, terms, allowlistRoot: p.allowlistRoot });
 }
 
@@ -129,7 +123,7 @@ const mintTier =
     return [calls.mint({ collection: collectionOf(p), to: addr(p.recipient), tokenId, amount })];
   };
 
-const mintCertificate = (p: Mint): Call[] => [populateCall(POPCollectionABI, collectionOf(p), "issue", [addr(p.recipient), ""])];
+const mintCertificate = (p: Mint): Call[] => [popCalls.issue(collectionOf(p), p.recipient)];
 
 const MINT: Record<MintServiceId, (p: Mint, inputs: MintInputs, config: ResolvedConfig) => Call[]> = {
   "mip-erc721": mintFromRegistry,

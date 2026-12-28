@@ -4,6 +4,7 @@ import { STARKNET_IP_SPONSORSHIP_CONTRACT } from "../../constants.js";
 import { MedialaneApiError } from "../../errors.js";
 import type { ApiOrder } from "../../types/api.js";
 import { normalizeAddress } from "../../utils/address.js";
+import { readDrop } from "../drop-state.js";
 import { IPSponsorshipABI } from "../abis/index.js";
 import { resolveRoyaltyMaxBps } from "../marketplace/utils.js";
 import type { IntentReaders } from "./build.js";
@@ -66,6 +67,7 @@ export function createIntentReaders({ provider, orders, config }: IntentReaderSo
     },
     royaltyCapOf: (nftContract, tokenId) => resolveRoyaltyMaxBps(provider, nftContract, tokenId),
     nextEditionId: (collection) => readNextEditionId(provider, collection),
+    dropOf: (collection) => readDrop(provider, collection),
     async orderOf(orderHash) {
       try {
         return await orders.get(orderHash);

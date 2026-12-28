@@ -126,6 +126,7 @@ export const createCoinSchema = z.object({
   symbol: z.string().min(1),
   initialSupply: z.string().regex(/^\d+$/, "initialSupply must be a non-negative integer string"),
   salt: z.string().optional(),
+  built: builtIntentSchema.optional(),
 });
 
 export const launchCoinSchema = z.object({
@@ -138,6 +139,7 @@ export const launchCoinSchema = z.object({
   transferRestrictionDelay: z.number().int().nonnegative().optional(),
   maxPercentageBuyLaunch: z.number().int().nonnegative().optional(),
   quoteFundAmount: z.string().regex(/^\d+$/, "quoteFundAmount must be a non-negative integer string").optional(),
+  built: builtIntentSchema.optional(),
 });
 
 export const sponsorshipOfferSchema = z.object({
@@ -260,12 +262,12 @@ export const transferNftSchema = z.object({
 });
 export const archiveNftSchema = z.object({ owner: address, collectionId: uint, tokenId: uint, built: builtIntentSchema.optional() });
 export const transferCollectionOwnershipSchema = z.object({ owner: address, collectionId: uint, newOwner: address, built: builtIntentSchema.optional() });
-export const commentSchema = z.object({ author: address, nftContract: address, tokenId: uint, text: z.string().trim().min(1).max(1000) });
+export const commentSchema = z.object({ author: address, nftContract: address, tokenId: uint, text: z.string().trim().min(1).max(1000), built: builtIntentSchema.optional() });
 export const genesisMintSchema = z.object({ owner: address, recipient: address, built: builtIntentSchema.optional() });
 
-export const popClaimSchema = z.object({ claimer: address, collection: address, proof: z.array(felt) });
-export const popBurnSchema = z.object({ owner: address, collection: address, tokenId: uint });
-export const dropClaimSchema = z.object({ claimer: address, collection: address, quantity: uint, proof: z.array(felt).optional() });
+export const popClaimSchema = z.object({ claimer: address, collection: address, proof: z.array(felt), built: builtIntentSchema.optional() });
+export const popBurnSchema = z.object({ owner: address, collection: address, tokenId: uint, built: builtIntentSchema.optional() });
+export const dropClaimSchema = z.object({ claimer: address, collection: address, quantity: uint, proof: z.array(felt).optional(), built: builtIntentSchema.optional() });
 
 export const walletManageSchema = z.object({
   owner: address,
@@ -290,6 +292,7 @@ export const dropManageSchema = z.object({
   recipient: address.optional(),
   quantity: uint.optional(),
   root: felt.optional(),
+  built: builtIntentSchema.optional(),
 });
 export const popManageSchema = z.object({
   owner: address,
@@ -298,4 +301,5 @@ export const popManageSchema = z.object({
   recipient: z.union([address, z.email()]).optional(),
   tokenUri: z.string().optional(),
   root: felt.optional(),
+  built: builtIntentSchema.optional(),
 });

@@ -58,8 +58,8 @@ describe("creating an intent", () => {
 
   test("a kind without a builder is created as before", async () => {
     const { sources: s, sent } = sources(() => ({ id: "i2", expiresAt: "x", requiresSignature: false, calls: [] }));
-    const params = { author: OFFERER, nftContract: NFT, tokenId: "1", text: "hi" };
-    const created = await createIntent(s, "comment", params);
+    const params = { owner: OFFERER, action: "cancel_escape" as const };
+    const created = await createIntent(s, "wallet-manage", params);
     expect(sent[0]!.body).toEqual(params);
     expect(created.local).toBeUndefined();
   });

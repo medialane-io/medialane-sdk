@@ -9,9 +9,9 @@ const readers = fakeReaders();
 
 describe("intent builder table", () => {
   test("an intent kind with no builder is refused", async () => {
-    expect(canBuildIntent("comment")).toBe(false);
-    expect(() => buildIntent("comment", {}, {}, resolveConfig({}))).toThrow(UnknownIntentKindError);
-    await expect(resolveIntentInputs("comment", {}, readers)).rejects.toThrow(UnknownIntentKindError);
+    expect(canBuildIntent("swap")).toBe(false);
+    expect(() => buildIntent("swap", {}, {}, resolveConfig({}))).toThrow(UnknownIntentKindError);
+    await expect(resolveIntentInputs("swap", {}, readers)).rejects.toThrow(UnknownIntentKindError);
   });
 
   test("every kind the app builds is sent to the backend for comparison", () => {

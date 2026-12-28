@@ -3,9 +3,7 @@ import type { IntentsApi } from "../../api/domains/intents.js";
 import type { IntentKind } from "../../contract/intents.js";
 import { ACTION_PROBLEM, MedialaneApiError, UserFacingError } from "../../errors.js";
 import type { ApiCheckoutIntentResult, ApiIntentCreated, CreateCheckoutIntentParams, IntentParamsByKind } from "../../types/api.js";
-import { generateSalt } from "../marketplace/utils.js";
-import { buildIntent, canBuildRequest, resolveIntentInputs, type BuildableIntentKind, type BuiltIntent } from "./build.js";
-import { ORDER_START_DELAY_SECONDS } from "./orders.js";
+import { buildIntent, canBuildRequest, prepareRequest, resolveIntentInputs, type BuildableIntentKind, type BuiltIntent } from "./build.js";
 import { createIntentReaders, type IntentReaderSources } from "./readers.js";
 import { swapCallsWithinBounds, type SwapRequest } from "./swap.js";
 
@@ -35,17 +33,6 @@ function toWire(built: BuiltIntent) {
   };
 }
 
-const TIMED_KINDS: ReadonlySet<BuildableIntentKind> = new Set(["listing", "offer", "counter-offer"]);
-
-function withTiming(kind: BuildableIntentKind, params: Record<string, unknown>): Record<string, unknown> {
-  if (!TIMED_KINDS.has(kind)) return params;
-  return {
-    ...params,
-    salt: params.salt ?? generateSalt(),
-    startTime: params.startTime ?? Math.floor(Date.now() / 1000) + ORDER_START_DELAY_SECONDS,
-  };
-}
-
 export async function createIntent<K extends IntentKind>(
   sources: IntentCreationSources,
   kind: K,
@@ -59,12 +46,12 @@ export async function createIntent<K extends IntentKind>(
     return created;
   }
 
-  const timed = withTiming(kind, params as Record<string, unknown>);
-  const inputs = await resolveIntentInputs(kind, timed, createIntentReaders(sources));
-  const built = buildIntent(kind, timed, inputs, sources.config);
+  const request = prepareRequest(kind, params);
+  const inputs = await resolveIntentInputs(kind, request, createIntentReaders(sources));
+  const built = buildIntent(kind, request, inputs, sources.config);
 
   const created: ApiIntentCreated = await sources.intents
-    .create(kind, { ...timed, built: toWire(built) } as IntentParamsByKind[K])
+    .create(kind, { ...request, built: toWire(built) } as IntentParamsByKind[K])
     .catch(mismatchAsActionProblem);
 
   const local = { kind, built };

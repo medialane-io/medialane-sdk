@@ -2,6 +2,7 @@ import { cairo, type Call } from "starknet";
 import { normalizeAddress } from "../../utils/address.js";
 import { getTokenByAddress } from "../../utils/token.js";
 import type { IntentDefinition } from "./build.js";
+import { IntentParamsError } from "./params-error.js";
 
 export interface TransferTokenIntentParams {
   owner: string;
@@ -51,7 +52,7 @@ export const transferTokenIntent: IntentDefinition<TransferTokenIntentParams, No
   inputs: noInputs,
   build(p) {
     const token = getTokenByAddress(p.token);
-    if (!token) throw new Error("That token is not supported");
+    if (!token) throw new IntentParamsError("That token is not supported");
     return { calls: [tokenTransfer(token.address, p.recipient, p.amount)] };
   },
 };

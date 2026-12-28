@@ -5,3 +5,8 @@ export class IntentParamsError extends Error {
     this.name = "IntentParamsError";
   }
 }
+
+export function required<T>(value: T | null | undefined | "", message: string): T {
+  if (value === undefined || value === null || value === "") throw new IntentParamsError(message);
+  return value as T;
+}
