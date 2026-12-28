@@ -18,6 +18,8 @@ function recordingReaders(order: Partial<ApiOrder> | null = null) {
     counterOf: async (offerer, standard) => (reads.push(`counter ${standard} ${offerer}`), "5"),
     royaltyCapOf: async (nft, tokenId) => (reads.push(`royalty ${nft} ${tokenId}`), "500"),
     orderOf: async (hash) => (reads.push(`order ${hash}`), order as ApiOrder | null),
+    sponsorshipBidPayment: async () => ({ paymentToken: "0x1", amount: "0" }),
+    sponsorshipProposalPayment: async () => ({ paymentToken: "0x1", amount: "0" }),
   };
   return { readers, reads };
 }

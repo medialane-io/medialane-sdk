@@ -5,6 +5,7 @@ import type { ApiOrder } from "../../types/api.js";
 import { cancelIntent, counterOfferIntent, listingIntent, offerIntent } from "./orders.js";
 import { fulfillIntent } from "./fulfill.js";
 import { genesisMintIntent } from "./genesis.js";
+import { sponsorshipIntents, type SponsorshipPayment } from "./sponsorship.js";
 import { archiveNftIntent } from "./archive.js";
 import { fundingTransferIntent, transferCollectionOwnershipIntent, transferNftIntent, transferTokenIntent } from "./transfers.js";
 
@@ -19,6 +20,8 @@ export interface IntentReaders {
   counterOf(offerer: string, standard: "ERC721" | "ERC1155"): Promise<string>;
   royaltyCapOf(nftContract: string, tokenId: string): Promise<string>;
   orderOf(orderHash: string): Promise<IntentOrder | null>;
+  sponsorshipBidPayment(offerId: string, sponsor: string): Promise<SponsorshipPayment>;
+  sponsorshipProposalPayment(proposalId: string): Promise<SponsorshipPayment>;
 }
 
 export interface IntentDefinition<P = unknown, I = unknown> {
@@ -45,6 +48,7 @@ const DEFINITIONS = {
   "transfer-collection-ownership": transferCollectionOwnershipIntent,
   "funding-transfer": fundingTransferIntent,
   "genesis-mint": genesisMintIntent,
+  ...sponsorshipIntents,
 } satisfies Partial<Record<IntentKind, unknown>>;
 
 export type BuildableIntentKind = keyof typeof DEFINITIONS;

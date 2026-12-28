@@ -51,3 +51,27 @@ describe("the SDK's intent readers", () => {
     await expect(createIntentReaders({ provider, orders: failing, config }).orderOf("0x7")).rejects.toThrow("down");
   });
 });
+
+describe("the SDK's sponsorship readers", () => {
+  const TOKEN = "0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d";
+  const AMOUNT = ["0xde0b6b3a7640001", "0x3"];
+  const amount = ((3n << 128n) + 0xde0b6b3a7640001n).toString();
+
+  test("a bid's payment is the offer's token and the sponsor's bid", async () => {
+    const { provider, calls } = fakeProvider({
+      get_offer: ["0xb", "0xc", "0xd", "0x0", "0xe", "0x0", "0xf", TOKEN, "0x0", "0x6162", "0x2", "0x1", "0x1", "0x1", "0x10", "0x0"],
+      get_bid: AMOUNT,
+    });
+    const readers = createIntentReaders({ provider, orders: noOrders, config });
+    expect(await readers.sponsorshipBidPayment("7", OFFERER)).toEqual({ paymentToken: TOKEN, amount });
+    expect(calls.map((c) => c.entrypoint)).toEqual(["get_offer", "get_bid"]);
+  });
+
+  test("a proposal's payment is its own token and amount", async () => {
+    const { provider } = fakeProvider({
+      get_proposal: ["0x11", "0x12", "0x13", "0x0", ...AMOUNT, "0x14", "0x15", TOKEN, "0x0", "0x6162", "0x2", "0x1", "0x1", "0x16", "0x0"],
+    });
+    const readers = createIntentReaders({ provider, orders: noOrders, config });
+    expect(await readers.sponsorshipProposalPayment("9")).toEqual({ paymentToken: TOKEN, amount });
+  });
+});

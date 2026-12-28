@@ -187,7 +187,8 @@ export type {
   FundingTransferIntentParams,
 } from "./intents/transfers.js";
 export { type GenesisMintIntentParams } from "./intents/genesis.js";
-export { createIntentReaders, type IntentReaderSources } from "./intents/readers.js";
+export { type SponsorshipPayment } from "./intents/sponsorship.js";
+export { createIntentReaders, createSponsorshipReaders, type IntentReaderSources } from "./intents/readers.js";
 export { populateSignedCalls } from "./intents/signed.js";
 export {
   ORDER_START_WINDOW_SECONDS,

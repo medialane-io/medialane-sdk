@@ -138,12 +138,14 @@ export const sponsorshipOfferSchema = z.object({
   transferable: z.boolean(),
   royaltyBps: z.number().int().min(0).max(10000).default(0),
   specificSponsor: address.optional(),
+  built: builtIntentSchema.optional(),
 });
 
 export const sponsorshipOfferOpenSchema = z.object({
   author: address,
   offerId: z.string(),
   open: z.boolean(),
+  built: builtIntentSchema.optional(),
 });
 
 export const sponsorshipBidSchema = z.object({
@@ -151,17 +153,20 @@ export const sponsorshipBidSchema = z.object({
   offerId: z.string(),
   amount: z.string().regex(/^\d+$/, "amount must be a non-negative integer string"),
   paymentToken: address,
+  built: builtIntentSchema.optional(),
 });
 
 export const sponsorshipBidRetractSchema = z.object({
   sponsor: address,
   offerId: z.string(),
+  built: builtIntentSchema.optional(),
 });
 
 export const sponsorshipBidAcceptSchema = z.object({
   author: address,
   offerId: z.string(),
   sponsor: address,
+  built: builtIntentSchema.optional(),
 });
 
 export const sponsorshipProposalSchema = z.object({
@@ -175,21 +180,25 @@ export const sponsorshipProposalSchema = z.object({
   licenseTermsUri: z.string().min(1),
   transferable: z.boolean(),
   royaltyBps: z.number().int().min(0).max(10000).default(0),
+  built: builtIntentSchema.optional(),
 });
 
 export const sponsorshipProposalWithdrawSchema = z.object({
   proposer: address,
   proposalId: z.string(),
+  built: builtIntentSchema.optional(),
 });
 
 export const sponsorshipProposalAcceptSchema = z.object({
   owner: address,
   proposalId: z.string(),
+  built: builtIntentSchema.optional(),
 });
 
 export const sponsorshipProposalRejectSchema = z.object({
   owner: address,
   proposalId: z.string(),
+  built: builtIntentSchema.optional(),
 });
 
 export const counterOfferSchema = z.object({

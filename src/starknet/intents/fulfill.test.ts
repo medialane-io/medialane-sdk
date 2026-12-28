@@ -36,6 +36,8 @@ describe("fulfill reads the stored order", () => {
     counterOf: async () => "0",
     royaltyCapOf: async () => "0",
     orderOf: async () => order,
+    sponsorshipBidPayment: async () => ({ paymentToken: "0x1", amount: "0" }),
+    sponsorshipProposalPayment: async () => ({ paymentToken: "0x1", amount: "0" }),
   });
 
   test("the token standard comes from the stored order when not given", async () => {
