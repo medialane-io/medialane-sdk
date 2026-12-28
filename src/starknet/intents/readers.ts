@@ -1,4 +1,4 @@
-import { CallData, cairo, type RpcProvider } from "starknet";
+import { CallData, cairo, uint256, type RpcProvider } from "starknet";
 import type { ResolvedConfig } from "../../config.js";
 import { STARKNET_IP_SPONSORSHIP_CONTRACT } from "../../constants.js";
 import { MedialaneApiError } from "../../errors.js";
@@ -13,6 +13,15 @@ export interface IntentReaderSources {
   provider: RpcProvider;
   orders: { get(orderHash: string): Promise<ApiOrder> };
   config: ResolvedConfig;
+}
+
+export async function readNextEditionId(provider: Pick<RpcProvider, "callContract">, collection: string): Promise<string> {
+  const [low, high] = await provider.callContract({
+    contractAddress: normalizeAddress("STARKNET", collection),
+    entrypoint: "total_editions",
+    calldata: [],
+  });
+  return (uint256.uint256ToBN({ low: low!, high: high! }) + 1n).toString();
 }
 
 const sponsorshipData = new CallData(IPSponsorshipABI as never);
@@ -56,6 +65,7 @@ export function createIntentReaders({ provider, orders, config }: IntentReaderSo
       return BigInt(result[0]).toString();
     },
     royaltyCapOf: (nftContract, tokenId) => resolveRoyaltyMaxBps(provider, nftContract, tokenId),
+    nextEditionId: (collection) => readNextEditionId(provider, collection),
     async orderOf(orderHash) {
       try {
         return await orders.get(orderHash);

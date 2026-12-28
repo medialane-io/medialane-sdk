@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { Call } from "starknet";
 import { resolveConfig } from "../../config.js";
+import { fakeReaders } from "../../testing/intent-readers.js";
 import { sameCalls } from "../sponsored-checks.js";
 import { buildIntent, resolveIntentInputs, type IntentOrder, type IntentReaders } from "./build.js";
 import { purchaseCost } from "./fulfill.js";
@@ -32,12 +33,8 @@ describe("fulfill builds what the backend builds", () => {
 });
 
 describe("fulfill reads the stored order", () => {
-  const readers = (order: IntentOrder | null): IntentReaders => ({
-    counterOf: async () => "0",
-    royaltyCapOf: async () => "0",
+  const readers = (order: IntentOrder | null): IntentReaders => fakeReaders({
     orderOf: async () => order,
-    sponsorshipBidPayment: async () => ({ paymentToken: "0x1", amount: "0" }),
-    sponsorshipProposalPayment: async () => ({ paymentToken: "0x1", amount: "0" }),
   });
 
   test("the token standard comes from the stored order when not given", async () => {

@@ -12,6 +12,15 @@ export const COLLECTION_SERVICE_IDS = [
   "data-tokenization-erc721",
 ] as const;
 
+export const MINT_SERVICE_IDS = [
+  "mip-erc721",
+  "ip-erc721",
+  "data-tokenization-erc721",
+  ...FACTORY_FAMILY_SERVICE_IDS,
+  "pop-protocol",
+  "certificate-emission",
+] as const;
+
 export const builtCallSchema = z.object({
   contractAddress: z.string(),
   entrypoint: z.string(),
@@ -60,6 +69,7 @@ export const cancelSchema = z.object({
 export const mintSchema = z.object({
   owner: address,
   recipient: address,
+  service: z.enum(MINT_SERVICE_IDS).optional(),
 
   collectionId: z.string().regex(/^\d+$/, "collectionId must be a non-negative integer string").optional(),
   tokenUri: z.string().min(1).optional(),
@@ -70,6 +80,7 @@ export const mintSchema = z.object({
   amount: z.string().regex(/^\d+$/, "amount must be a non-negative integer string").optional(),
   value: z.string().regex(/^\d+$/, "value must be a non-negative integer string").optional(),
   collectionContract: address.optional(),
+  built: builtIntentSchema.optional(),
 });
 
 export const createCollectionSchema = z.object({
@@ -94,6 +105,7 @@ export const createCollectionSchema = z.object({
     maxPerWallet: z.string().regex(/^\d+$/, "maxPerWallet must be a non-negative integer string"),
   }).optional(),
   allowlistRoot: felt.optional(),
+  built: builtIntentSchema.optional(),
 });
 
 export const createTierSchema = z.object({
@@ -105,6 +117,7 @@ export const createTierSchema = z.object({
   endTime: z.number().int().nonnegative().optional(),
   royaltyBps: z.number().int().min(0).max(10000).default(0),
   metadataUri: z.string().min(1),
+  built: builtIntentSchema.optional(),
 });
 
 export const createCoinSchema = z.object({

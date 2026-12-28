@@ -52,6 +52,11 @@ describe("the SDK's intent readers", () => {
   });
 });
 
+test("the next edition's id follows the collection's edition count", async () => {
+  const { provider } = fakeProvider({ total_editions: ["0xffffffffffffffffffffffffffffffff", "0x2"] });
+  expect(await createIntentReaders({ provider, orders: noOrders, config }).nextEditionId("0x2")).toBe((3n << 128n).toString());
+});
+
 describe("the SDK's sponsorship readers", () => {
   const TOKEN = "0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d";
   const AMOUNT = ["0xde0b6b3a7640001", "0x3"];

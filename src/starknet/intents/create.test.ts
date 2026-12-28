@@ -64,6 +64,15 @@ describe("creating an intent", () => {
     expect(created.local).toBeUndefined();
   });
 
+  test("a mint that doesn't name its service is left to the backend", async () => {
+    const { sources: s, sent } = sources(() => ({ id: "i3", expiresAt: "x", requiresSignature: false, calls: [] }));
+    const params = { owner: OFFERER, recipient: OFFERER, collectionId: "1", tokenUri: "ipfs://x" };
+    expect((await createIntent(s, "mint", params)).local).toBeUndefined();
+    expect(sent[0]!.body).toEqual(params);
+    expect((await createIntent(s, "mint", { ...params, service: "mip-erc721" })).local?.kind).toBe("mint");
+    expect(sent[1]!.body.built).toBeDefined();
+  });
+
   test("an intent_mismatch answer surfaces the neutral message", async () => {
     const { sources: s } = sources(() => {
       throw new MedialaneApiError(422, "The submitted build does not match the request", undefined, undefined, "/v1/intents/listing", "intent_mismatch");

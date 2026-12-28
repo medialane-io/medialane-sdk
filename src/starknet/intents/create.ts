@@ -4,7 +4,7 @@ import type { IntentKind } from "../../contract/intents.js";
 import { ACTION_PROBLEM, MedialaneApiError, UserFacingError } from "../../errors.js";
 import type { ApiCheckoutIntentResult, ApiIntentCreated, CreateCheckoutIntentParams, IntentParamsByKind } from "../../types/api.js";
 import { generateSalt } from "../marketplace/utils.js";
-import { buildIntent, canBuildIntent, resolveIntentInputs, type BuildableIntentKind, type BuiltIntent } from "./build.js";
+import { buildIntent, canBuildRequest, resolveIntentInputs, type BuildableIntentKind, type BuiltIntent } from "./build.js";
 import { ORDER_START_DELAY_SECONDS } from "./orders.js";
 import { createIntentReaders, type IntentReaderSources } from "./readers.js";
 import { swapCallsWithinBounds, type SwapRequest } from "./swap.js";
@@ -51,7 +51,7 @@ export async function createIntent<K extends IntentKind>(
   kind: K,
   params: IntentParamsByKind[K],
 ): Promise<CreatedIntent> {
-  if (!canBuildIntent(kind)) {
+  if (!canBuildRequest(kind, params)) {
     const created = await sources.intents.create(kind, params);
     if (kind === "swap" && !(created.requiresSignature === false && swapCallsWithinBounds(params as SwapRequest, created.calls as Call[]))) {
       throw new UserFacingError(ACTION_PROBLEM);

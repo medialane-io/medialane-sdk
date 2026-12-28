@@ -168,6 +168,7 @@ export {
   buildIntent,
   resolveIntentInputs,
   canBuildIntent,
+  canBuildRequest,
   UnknownIntentKindError,
   type BuiltIntent,
   type BuildableIntentKind,
@@ -175,6 +176,7 @@ export {
   type IntentReaders,
   type IntentOrder,
 } from "./intents/build.js";
+export { IntentParamsError } from "./intents/params-error.js";
 export { typedDataMatches } from "./intents/compare.js";
 export { createIntent, createCheckout, type CreatedIntent, type LocalBuild, type IntentCreationSources, type CheckoutCreationSources } from "./intents/create.js";
 export { purchaseCost, type PurchaseCost, type FulfillIntentParams, type FulfillInputs } from "./intents/fulfill.js";
@@ -188,7 +190,7 @@ export type {
 } from "./intents/transfers.js";
 export { type GenesisMintIntentParams } from "./intents/genesis.js";
 export { type SponsorshipPayment } from "./intents/sponsorship.js";
-export { createIntentReaders, createSponsorshipReaders, type IntentReaderSources } from "./intents/readers.js";
+export { createIntentReaders, createSponsorshipReaders, readNextEditionId, type IntentReaderSources } from "./intents/readers.js";
 export { populateSignedCalls } from "./intents/signed.js";
 export {
   ORDER_START_WINDOW_SECONDS,

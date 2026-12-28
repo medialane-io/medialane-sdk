@@ -4,6 +4,7 @@ import type { IntentKind } from "../../contract/intents.js";
 import type { ApiOrder } from "../../types/api.js";
 import { cancelIntent, counterOfferIntent, listingIntent, offerIntent } from "./orders.js";
 import { fulfillIntent } from "./fulfill.js";
+import { createCollectionIntent, createTierIntent, mintIntent } from "./collections.js";
 import { genesisMintIntent } from "./genesis.js";
 import { sponsorshipIntents, type SponsorshipPayment } from "./sponsorship.js";
 import { archiveNftIntent } from "./archive.js";
@@ -20,11 +21,14 @@ export interface IntentReaders {
   counterOf(offerer: string, standard: "ERC721" | "ERC1155"): Promise<string>;
   royaltyCapOf(nftContract: string, tokenId: string): Promise<string>;
   orderOf(orderHash: string): Promise<IntentOrder | null>;
+  nextEditionId(collection: string): Promise<string>;
   sponsorshipBidPayment(offerId: string, sponsor: string): Promise<SponsorshipPayment>;
   sponsorshipProposalPayment(proposalId: string): Promise<SponsorshipPayment>;
 }
 
 export interface IntentDefinition<P = unknown, I = unknown> {
+  /** False when only the backend can build this request. Left out, every request is covered. */
+  covers?(params: P): boolean;
   inputs(params: P, readers: IntentReaders): Promise<I>;
   build(params: P, inputs: I, config: ResolvedConfig): BuiltIntent;
 }
@@ -48,6 +52,9 @@ const DEFINITIONS = {
   "transfer-collection-ownership": transferCollectionOwnershipIntent,
   "funding-transfer": fundingTransferIntent,
   "genesis-mint": genesisMintIntent,
+  mint: mintIntent,
+  "create-collection": createCollectionIntent,
+  "create-tier": createTierIntent,
   ...sponsorshipIntents,
 } satisfies Partial<Record<IntentKind, unknown>>;
 
@@ -60,6 +67,10 @@ export function canBuildIntent(kind: IntentKind): kind is BuildableIntentKind {
 function definitionOf(kind: IntentKind): IntentDefinition<unknown, unknown> {
   if (!canBuildIntent(kind)) throw new UnknownIntentKindError(kind);
   return DEFINITIONS[kind] as unknown as IntentDefinition<unknown, unknown>;
+}
+
+export function canBuildRequest(kind: IntentKind, params: unknown): kind is BuildableIntentKind {
+  return canBuildIntent(kind) && (definitionOf(kind).covers?.(params) ?? true);
 }
 
 export function resolveIntentInputs(kind: IntentKind, params: unknown, readers: IntentReaders): Promise<unknown> {

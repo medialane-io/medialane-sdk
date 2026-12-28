@@ -1,19 +1,17 @@
 import { describe, expect, test } from "bun:test";
 import type { Call } from "starknet";
 import { resolveConfig } from "../../config.js";
+import { fakeReaders } from "../../testing/intent-readers.js";
 import { sameCalls } from "../sponsored-checks.js";
-import { buildIntent, canBuildIntent, resolveIntentInputs, type IntentReaders } from "./build.js";
+import { buildIntent, canBuildIntent, resolveIntentInputs } from "./build.js";
 import fixtures from "./sponsorship.fixtures.json";
 
 const withFee = resolveConfig({ feeConfig: { enabled: true, fundAddress: fixtures.fund } });
 const withoutFee = resolveConfig({ feeConfig: { enabled: false } });
-const readers: IntentReaders = {
-  counterOf: async () => "0",
-  royaltyCapOf: async () => "0",
-  orderOf: async () => null,
+const readers = fakeReaders({
   sponsorshipBidPayment: async () => fixtures.payment,
   sponsorshipProposalPayment: async () => fixtures.payment,
-};
+});
 
 interface Fixture {
   kind: string;

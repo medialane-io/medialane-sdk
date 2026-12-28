@@ -347,6 +347,8 @@ export type TierServiceId = (typeof intents.TIER_SERVICE_IDS)[number];
 
 export type CollectionServiceId = (typeof intents.COLLECTION_SERVICE_IDS)[number];
 
+export type MintServiceId = (typeof intents.MINT_SERVICE_IDS)[number];
+
 export type CreateMintIntentParams = z.input<typeof intents.mintSchema>;
 
 export interface DropTermsBody {
