@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { resolveConfig } from "../../config.js";
 import type { ApiOrder } from "../../types/api.js";
+import { fakeReaders } from "../../testing/intent-readers.js";
 import { sameCalls } from "../sponsored-checks.js";
-import { buildIntent, resolveIntentInputs, type IntentReaders } from "./build.js";
+import { buildIntent, resolveIntentInputs } from "./build.js";
 import { typedDataMatches } from "./compare.js";
 import fixtures from "./orders.fixtures.json";
 
@@ -14,11 +15,11 @@ const matches = (built: { calls: unknown; typedData?: unknown }, fixture: { call
 
 function recordingReaders(order: Partial<ApiOrder> | null = null) {
   const reads: string[] = [];
-  const readers: IntentReaders = {
+  const readers = fakeReaders({
     counterOf: async (offerer, standard) => (reads.push(`counter ${standard} ${offerer}`), "5"),
     royaltyCapOf: async (nft, tokenId) => (reads.push(`royalty ${nft} ${tokenId}`), "500"),
     orderOf: async (hash) => (reads.push(`order ${hash}`), order as ApiOrder | null),
-  };
+  });
   return { readers, reads };
 }
 

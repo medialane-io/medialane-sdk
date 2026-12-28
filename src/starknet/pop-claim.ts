@@ -1,6 +1,7 @@
-import { CallData, byteArray, cairo, type Call, type ProviderInterface } from "starknet";
+import { cairo, type Call, type ProviderInterface } from "starknet";
 import { collectionHref } from "../routes.js";
 import { normalizeAddress } from "../utils/address.js";
+import { encodeByteArray } from "./bytearray.js";
 import { encodePopClaimFragment, verifyPopProof, type PopAllowlist } from "./pop-allowlist.js";
 
 export interface PopClaimLink {
@@ -56,14 +57,13 @@ export function popClaimState(input: {
 }
 
 const addr = (a: string) => normalizeAddress("STARKNET", a);
-const byteArrayFelts = (s: string) => CallData.compile([byteArray.byteArrayFromString(s)]);
 
 export const popCalls = {
   claim(collection: string, proof: string[]): Call {
     return { contractAddress: addr(collection), entrypoint: "claim", calldata: [String(proof.length), ...proof] };
   },
   issue(collection: string, recipient: string, tokenUri = ""): Call {
-    return { contractAddress: addr(collection), entrypoint: "issue", calldata: [addr(recipient), ...byteArrayFelts(tokenUri)] };
+    return { contractAddress: addr(collection), entrypoint: "issue", calldata: [addr(recipient), ...encodeByteArray(tokenUri)] };
   },
   burn(collection: string, tokenId: string | bigint): Call {
     const id = cairo.uint256(BigInt(tokenId));

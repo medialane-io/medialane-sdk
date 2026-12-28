@@ -43,25 +43,25 @@ export async function readDrop(provider: Pick<ProviderInterface, "callContract">
   };
 }
 
+export function dropClaimCalls(
+  drop: Pick<DropOnchain, "price" | "paymentToken">,
+  collection: string,
+  input: { quantity: bigint | string | number; proof?: string[] },
+  feeConfig: ResolvedFeeConfig,
+): Call[] {
+  const { price, paymentToken } = drop;
+  const calls = dropCalls.claim(collection, { ...input, price, paymentToken });
+  const fee = buildFeeCall({ surface: "launchpad", token: paymentToken, grossAmount: price * BigInt(input.quantity) }, feeConfig);
+  return fee ? [...calls, fee] : calls;
+}
+
 export async function buildDropClaimCalls(
   provider: Pick<ProviderInterface, "callContract">,
   collection: string,
   input: { quantity: bigint | string | number; proof?: string[] },
   feeConfig: ResolvedFeeConfig,
 ): Promise<Call[]> {
-  const drop = await readDrop(provider, collection);
-  const calls = dropCalls.claim(collection, {
-    quantity: input.quantity,
-    proof: input.proof,
-    price: drop.price,
-    paymentToken: drop.paymentToken,
-  });
-  if (drop.price === 0n) return calls;
-  const fee = buildFeeCall(
-    { surface: "launchpad", token: drop.paymentToken, grossAmount: drop.price * BigInt(input.quantity) },
-    feeConfig,
-  );
-  return fee ? [...calls, fee] : calls;
+  return dropClaimCalls(await readDrop(provider, collection), collection, input, feeConfig);
 }
 
 export async function dropClaimedBy(

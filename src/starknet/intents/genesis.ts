@@ -8,8 +8,7 @@ export interface GenesisMintIntentParams {
   recipient: string;
 }
 
-export const genesisMintIntent: IntentDefinition<GenesisMintIntentParams, Record<string, never>> = {
-  inputs: async () => ({}),
+export const genesisMintIntent: IntentDefinition<GenesisMintIntentParams> = {
   build(p) {
     return {
       calls: [

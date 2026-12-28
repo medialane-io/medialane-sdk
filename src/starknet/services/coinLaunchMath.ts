@@ -9,14 +9,18 @@ function byteLen(s: string): number {
   return new TextEncoder().encode(s).length;
 }
 
+const isAscii = (s: string) => /^[\x20-\x7e]*$/.test(s);
+
 export function validateName(s: string): string | null {
   if (!s.trim()) return "Name is required";
+  if (!isAscii(s)) return "Name can't have accents or emoji";
   if (byteLen(s) > MAX_FELT_BYTES) return `Name must be at most ${MAX_FELT_BYTES} bytes`;
   return null;
 }
 
 export function validateSymbol(s: string): string | null {
   if (!s.trim()) return "Symbol is required";
+  if (!isAscii(s)) return "Symbol can't have accents or emoji";
   if (byteLen(s) > MAX_FELT_BYTES) return `Symbol must be at most ${MAX_FELT_BYTES} bytes`;
   return null;
 }

@@ -58,10 +58,19 @@ describe("creating an intent", () => {
 
   test("a kind without a builder is created as before", async () => {
     const { sources: s, sent } = sources(() => ({ id: "i2", expiresAt: "x", requiresSignature: false, calls: [] }));
-    const params = { author: OFFERER, nftContract: NFT, tokenId: "1", text: "hi" };
-    const created = await createIntent(s, "comment", params);
+    const params = { owner: OFFERER, action: "cancel_escape" as const };
+    const created = await createIntent(s, "wallet-manage", params);
     expect(sent[0]!.body).toEqual(params);
     expect(created.local).toBeUndefined();
+  });
+
+  test("a mint that doesn't name its service is left to the backend", async () => {
+    const { sources: s, sent } = sources(() => ({ id: "i3", expiresAt: "x", requiresSignature: false, calls: [] }));
+    const params = { owner: OFFERER, recipient: OFFERER, collectionId: "1", tokenUri: "ipfs://x" };
+    expect((await createIntent(s, "mint", params)).local).toBeUndefined();
+    expect(sent[0]!.body).toEqual(params);
+    expect((await createIntent(s, "mint", { ...params, service: "mip-erc721" })).local?.kind).toBe("mint");
+    expect(sent[1]!.body.built).toBeDefined();
   });
 
   test("an intent_mismatch answer surfaces the neutral message", async () => {

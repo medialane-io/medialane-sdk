@@ -2,6 +2,20 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.260.0] — 2026-12-27
+
+### Added
+
+- `client.createIntent` builds these kinds and sends the build for the backend to compare: sponsorship kinds, `create-collection`, `create-tier`, `mint`, `drop-claim`, `drop-manage`, `pop-claim`, `pop-burn`, `pop-manage`, `create-coin`, `launch-coin` and `comment`. Their request schemas accept `built`.
+- `mintSchema.service` names the service a mint belongs to. A mint that names it is built by the client; one that doesn't is built by the backend, as before. So are a collection without `baseUri` and a POP credential issued to an email.
+- `canBuildRequest(kind, params)` tells whether the client can build a request.
+- `IntentParamsError`, thrown with the reason when a request can't become a transaction.
+
+### Changed
+
+- `IntentReaders` has new readers: `nextEditionId`, `dropOf`, `sponsorshipBidPayment` and `sponsorshipProposalPayment`.
+- `validateCoinName` and `validateCoinSymbol` refuse accents and emoji, which the coin contract can't store.
+
 ## [0.259.0] — 2026-12-21
 
 ### Added

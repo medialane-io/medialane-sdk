@@ -2,6 +2,7 @@ import { cairo, type Call } from "starknet";
 import { normalizeAddress } from "../../utils/address.js";
 import { getTokenByAddress } from "../../utils/token.js";
 import type { IntentDefinition } from "./build.js";
+import { IntentParamsError } from "./params-error.js";
 
 export interface TransferTokenIntentParams {
   owner: string;
@@ -30,8 +31,6 @@ export interface FundingTransferIntentParams {
   amountAtomic: string;
 }
 
-type NoInputs = Record<string, never>;
-
 const addr = (address: string) => normalizeAddress("STARKNET", address);
 
 function u256(value: string | bigint): [string, string] {
@@ -39,25 +38,21 @@ function u256(value: string | bigint): [string, string] {
   return [u.low.toString(), u.high.toString()];
 }
 
-const noInputs = async (): Promise<NoInputs> => ({});
-
 const tokenTransfer = (token: string, recipient: string, amount: string): Call => ({
   contractAddress: addr(token),
   entrypoint: "transfer",
   calldata: [addr(recipient), ...u256(amount)],
 });
 
-export const transferTokenIntent: IntentDefinition<TransferTokenIntentParams, NoInputs> = {
-  inputs: noInputs,
+export const transferTokenIntent: IntentDefinition<TransferTokenIntentParams> = {
   build(p) {
     const token = getTokenByAddress(p.token);
-    if (!token) throw new Error("That token is not supported");
+    if (!token) throw new IntentParamsError("That token is not supported");
     return { calls: [tokenTransfer(token.address, p.recipient, p.amount)] };
   },
 };
 
-export const transferNftIntent: IntentDefinition<TransferNftIntentParams, NoInputs> = {
-  inputs: noInputs,
+export const transferNftIntent: IntentDefinition<TransferNftIntentParams> = {
   build(p) {
     const [low, high] = u256(p.tokenId);
     const from = addr(p.owner);
@@ -72,8 +67,7 @@ export const transferNftIntent: IntentDefinition<TransferNftIntentParams, NoInpu
   },
 };
 
-export const transferCollectionOwnershipIntent: IntentDefinition<TransferCollectionOwnershipIntentParams, NoInputs> = {
-  inputs: noInputs,
+export const transferCollectionOwnershipIntent: IntentDefinition<TransferCollectionOwnershipIntentParams> = {
   build(p, _inputs, config) {
     return {
       calls: [
@@ -87,8 +81,7 @@ export const transferCollectionOwnershipIntent: IntentDefinition<TransferCollect
   },
 };
 
-export const fundingTransferIntent: IntentDefinition<FundingTransferIntentParams, NoInputs> = {
-  inputs: noInputs,
+export const fundingTransferIntent: IntentDefinition<FundingTransferIntentParams> = {
   build(p, _inputs, config) {
     const fund = config.feeConfig.fundAddress;
     if (!fund) throw new Error("Funding is not configured");
