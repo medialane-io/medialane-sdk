@@ -37,7 +37,8 @@ export interface IntentDefinition<P = unknown, I = unknown> {
   covers?(params: P): boolean;
   /** Fills in what the app chooses, such as a salt, so the app and the backend build the same transaction. */
   prepare?(params: P): P;
-  inputs(params: P, readers: IntentReaders): Promise<I>;
+  /** Reads what the build needs from the chain. Left out when the request says it all. */
+  inputs?(params: P, readers: IntentReaders): Promise<I>;
   build(params: P, inputs: I, config: ResolvedConfig): BuiltIntent;
 }
 
@@ -93,12 +94,8 @@ export function prepareRequest<P>(kind: BuildableIntentKind, params: P): P {
   return (definitionOf(kind).prepare?.(params) ?? params) as P;
 }
 
-export function resolveIntentInputs(kind: IntentKind, params: unknown, readers: IntentReaders): Promise<unknown> {
-  try {
-    return definitionOf(kind).inputs(params, readers);
-  } catch (err) {
-    return Promise.reject(err);
-  }
+export async function resolveIntentInputs(kind: IntentKind, params: unknown, readers: IntentReaders): Promise<unknown> {
+  return definitionOf(kind).inputs?.(params, readers);
 }
 
 export function buildIntent(kind: IntentKind, params: unknown, inputs: unknown, config: ResolvedConfig): BuiltIntent {

@@ -24,8 +24,7 @@ export const dropClaimIntent: IntentDefinition<IntentParamsByKind["drop-claim"],
   },
 };
 
-export const dropManageIntent: IntentDefinition<IntentParamsByKind["drop-manage"], Record<string, never>> = {
-  inputs: async () => ({}),
+export const dropManageIntent: IntentDefinition<IntentParamsByKind["drop-manage"]> = {
   build(p) {
     if (p.action === "set_allowlist_root") return { calls: [dropCalls.setAllowlistRoot(p.collection, required(p.root, "root is required"))] };
     return { calls: [dropCalls.issue(p.collection, required(p.recipient, "recipient is required"), claimQuantity(p.quantity))] };

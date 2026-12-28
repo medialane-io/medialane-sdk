@@ -4,25 +4,22 @@ import type { IntentParamsByKind } from "../../types/api.js";
 import { normalizeAddress } from "../../utils/address.js";
 import { buildFeeCall } from "../fee/index.js";
 import { sponsorshipCalls } from "../service-calls.js";
-import type { IntentDefinition } from "./build.js";
+import type { IntentDefinition, IntentReaders } from "./build.js";
 
 export interface SponsorshipPayment {
   paymentToken: string;
   amount: string;
 }
 
-type NoInputs = Record<string, never>;
-
 const CONTRACT = STARKNET_IP_SPONSORSHIP_CONTRACT;
 const addr = (address: string) => normalizeAddress("STARKNET", address);
 
-const direct = <P>(calls: (params: P) => Call | Call[]): IntentDefinition<P, NoInputs> => ({
-  inputs: async () => ({}),
+const direct = <P>(calls: (params: P) => Call | Call[]): IntentDefinition<P> => ({
   build: (p) => ({ calls: [calls(p)].flat() }),
 });
 
 const paid = <P>(
-  payment: IntentDefinition<P, SponsorshipPayment>["inputs"],
+  payment: (params: P, readers: IntentReaders) => Promise<SponsorshipPayment>,
   accept: (params: P) => Call,
 ): IntentDefinition<P, SponsorshipPayment> => ({
   inputs: payment,

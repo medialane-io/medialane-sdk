@@ -5,8 +5,7 @@ import { normalizeAddress } from "../../utils/address.js";
 import { encodeByteArray } from "../bytearray.js";
 import type { IntentDefinition } from "./build.js";
 
-export const commentIntent: IntentDefinition<IntentParamsByKind["comment"], Record<string, never>> = {
-  inputs: async () => ({}),
+export const commentIntent: IntentDefinition<IntentParamsByKind["comment"]> = {
   build(p) {
     const tokenId = cairo.uint256(p.tokenId);
     return {

@@ -4,7 +4,7 @@ import { getTokenByAddress, parseAmount } from "../../utils/token.js";
 import { buildCancelTypedData, buildListingOrder, buildOfferOrder } from "../marketplace/build.js";
 import { buildCancel1155TypedData, buildListing1155Order, buildOffer1155Order } from "../marketplace1155/build.js";
 import { generateSalt } from "../marketplace/utils.js";
-import type { BuiltIntent, IntentDefinition } from "./build.js";
+import type { BuiltIntent, IntentDefinition, IntentReaders } from "./build.js";
 
 export const ORDER_START_WINDOW_SECONDS = 300;
 export const ORDER_START_DELAY_SECONDS = 30;
@@ -85,7 +85,7 @@ async function orderInputs(
   standard: TokenStandard,
   nftContract: string,
   tokenId: string,
-  readers: Parameters<IntentDefinition["inputs"]>[1],
+  readers: IntentReaders,
 ): Promise<OrderInputs> {
   return { counter: await readers.counterOf(offerer, standard), royaltyMaxBps: await readers.royaltyCapOf(nftContract, tokenId) };
 }

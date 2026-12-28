@@ -21,8 +21,6 @@ import { IntentParamsError, required } from "./params-error.js";
 type CreateCollection = IntentParamsByKind["create-collection"];
 type CreateTier = IntentParamsByKind["create-tier"];
 type Mint = IntentParamsByKind["mint"];
-type NoInputs = Record<string, never>;
-
 export interface MintInputs {
   nextEditionId?: string;
 }
@@ -69,9 +67,8 @@ const CREATE: Record<CollectionServiceId, (p: CreateCollection, config: Resolved
 };
 
 /** Without a base URI the backend stores the collection's details first, so only the backend knows the final transaction. */
-export const createCollectionIntent: IntentDefinition<CreateCollection, NoInputs> = {
+export const createCollectionIntent: IntentDefinition<CreateCollection> = {
   covers: (p) => Boolean(p.baseUri),
-  inputs: async () => ({}),
   build(p, _inputs, config) {
     required(p.baseUri, "baseUri is required");
     const create = p.service ? CREATE[p.service] : createInRegistry;
@@ -85,8 +82,7 @@ const TIER: Record<TierServiceId, (p: CreateTier) => Call> = {
   "ip-club": clubCalls.createMembership,
 };
 
-export const createTierIntent: IntentDefinition<CreateTier, NoInputs> = {
-  inputs: async () => ({}),
+export const createTierIntent: IntentDefinition<CreateTier> = {
   build: (p) => ({ calls: [TIER[p.service](p)] }),
 };
 

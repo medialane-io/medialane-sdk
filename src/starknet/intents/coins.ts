@@ -7,17 +7,14 @@ import { buildCreateCreatorCoinCall, buildLaunchOnEkuboCalls, priceToEkuboParams
 import type { IntentDefinition } from "./build.js";
 import { IntentParamsError, required } from "./params-error.js";
 
-type NoInputs = Record<string, never>;
-
 const addr = (address: string) => normalizeAddress("STARKNET", address);
 
 function accept(problem: string | null): void {
   if (problem) throw new IntentParamsError(problem);
 }
 
-export const createCoinIntent: IntentDefinition<IntentParamsByKind["create-coin"], NoInputs> = {
+export const createCoinIntent: IntentDefinition<IntentParamsByKind["create-coin"]> = {
   prepare: (p) => ({ ...p, salt: p.salt ?? generateSalt() }),
-  inputs: async () => ({}),
   build(p) {
     accept(validateName(p.name) ?? validateSymbol(p.symbol));
     const { name, symbol, initialSupply, salt } = p;
@@ -25,8 +22,7 @@ export const createCoinIntent: IntentDefinition<IntentParamsByKind["create-coin"
   },
 };
 
-export const launchCoinIntent: IntentDefinition<IntentParamsByKind["launch-coin"], NoInputs> = {
-  inputs: async () => ({}),
+export const launchCoinIntent: IntentDefinition<IntentParamsByKind["launch-coin"]> = {
   build(p) {
     const quote = required(getTokenByAddress(p.quoteToken), "That currency is not supported");
     accept(validatePrice(quote.decimals, p.price));

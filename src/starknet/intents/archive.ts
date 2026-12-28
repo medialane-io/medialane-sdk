@@ -8,15 +8,12 @@ export interface ArchiveNftIntentParams {
   tokenId: string;
 }
 
-type NoInputs = Record<string, never>;
-
 const u256 = (value: string): [string, string] => {
   const u = cairo.uint256(value);
   return [u.low.toString(), u.high.toString()];
 };
 
-export const archiveNftIntent: IntentDefinition<ArchiveNftIntentParams, NoInputs> = {
-  inputs: async () => ({}),
+export const archiveNftIntent: IntentDefinition<ArchiveNftIntentParams> = {
   build(p, _inputs, config) {
     return {
       calls: [
