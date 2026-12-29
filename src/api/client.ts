@@ -10,6 +10,7 @@ import { createCreatorsApi, type CreatorsApi } from "./domains/creators.js";
 import { createAccountsApi, type AccountsApi } from "./domains/accounts.js";
 import { createAccountApi, type AccountApi } from "./domains/account.js";
 import { createPortalApi, type PortalApi } from "./domains/portal.js";
+import { createCreditsApi, type CreditsApi } from "./domains/credits.js";
 import { createBusinessApi, type BusinessApi } from "./domains/business.js";
 import { createRemixApi, type RemixApi } from "./domains/remix.js";
 import { createCoinsApi, type CoinsApi } from "./domains/coins.js";
@@ -37,6 +38,7 @@ export class ApiClient {
   readonly accounts: AccountsApi;
   readonly account: AccountApi;
   readonly portal: PortalApi;
+  readonly credits: CreditsApi;
   readonly business: BusinessApi;
   readonly remix: RemixApi;
   readonly coins: CoinsApi;
@@ -60,6 +62,7 @@ export class ApiClient {
     this.accounts = createAccountsApi(t);
     this.account = createAccountApi(t);
     this.portal = createPortalApi(t);
+    this.credits = createCreditsApi(t);
     this.business = createBusinessApi(t);
     this.remix = createRemixApi(t);
     this.coins = createCoinsApi(t);

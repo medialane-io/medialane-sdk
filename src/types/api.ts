@@ -607,6 +607,29 @@ export interface ApiCreditPayment {
   createdAt: string;
 }
 
+export interface ApiCreditBrlPrice {
+  centavosPerCredit: number;
+  feeCentavos: number;
+}
+
+export interface BoletoPayer {
+  name: string;
+  taxId: string;
+  address: string;
+  postalCode: string;
+}
+
+export type CreditOrderParams =
+  | { method: "pix"; credits: number }
+  | { method: "boleto"; credits: number; payer: BoletoPayer };
+
+export interface ApiCreditOrder {
+  reference: string;
+  credits: number;
+  centavos: number;
+  pixCode: string | null;
+}
+
 export interface ApiFundingMethod {
   id: string;
   [detail: string]: unknown;
