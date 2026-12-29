@@ -58,3 +58,14 @@ test("no fee is estimated when there is nothing to estimate", async () => {
   await consent.request({});
   expect(estimated).toBe(0);
 });
+
+test("the handler is told why the fee is needed", async () => {
+  const consent = createSelfFundConsent(async () => ({ feeRaw: 1n, unit: "FRI", balanceRaw: null }));
+  let told: string | undefined;
+  consent.registerHandler(async (_estimate, reason) => {
+    told = reason;
+    return true;
+  });
+  await consent.request({ reason: "AVNU is not working right now." });
+  expect(told).toBe("AVNU is not working right now.");
+});

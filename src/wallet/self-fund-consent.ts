@@ -8,11 +8,12 @@ export interface SelfFundFeeEstimate {
 
 export type SelfFundConsentHandler = (
   feeEstimate: Promise<SelfFundFeeEstimate | null>,
+  reason?: string,
 ) => Promise<boolean>;
 
 export interface SelfFundConsent {
   registerHandler(handler: SelfFundConsentHandler | null): void;
-  request(input: { address?: string; calls?: Call[] }): Promise<boolean>;
+  request(input: { address?: string; calls?: Call[]; reason?: string }): Promise<boolean>;
 }
 
 export function createSelfFundConsent(
@@ -23,11 +24,11 @@ export function createSelfFundConsent(
     registerHandler(next) {
       handler = next;
     },
-    async request({ address, calls }) {
+    async request({ address, calls, reason }) {
       if (!handler) return false;
       const feeEstimate =
         address && calls ? estimateFee(address, calls).catch(() => null) : Promise.resolve(null);
-      return handler(feeEstimate);
+      return handler(feeEstimate, reason);
     },
   };
 }
