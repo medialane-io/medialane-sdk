@@ -76,7 +76,7 @@ export function sponsoredExecutor(deps: SponsoredDeps): WalletExecutor {
     async execute(input): Promise<ExecutedTransaction> {
       const { userAddress, privateKeyHex, calls, intentIds } = input;
       const hasIntents = Boolean(intentIds?.length);
-      let refusal: { reason: string; code?: string } = { reason: "This action can't be sponsored" };
+      let refusal: { reason: string; code?: string } = { reason: "Medialane can't pay the network fee for this action." };
 
       if (intentIds?.length) {
         const result = await executeSponsored(
@@ -95,10 +95,11 @@ export function sponsoredExecutor(deps: SponsoredDeps): WalletExecutor {
       const alone = await ownerCanSignAlone(userAddress);
       const needsCosigning = alone === false || (alone === null && hasIntents);
       if (needsCosigning && !hasIntents) throw new UserFacingError(ACTION_PROBLEM);
-      if (needsCosigning && refusal.code === "credits_exhausted") throw new UserFacingError(CREDITS_EXHAUSTED);
+      const reason = refusal.code === "credits_exhausted" ? CREDITS_EXHAUSTED : refusal.reason;
+      if (needsCosigning && refusal.code === "credits_exhausted") throw new UserFacingError(reason);
 
-      const consented = await deps.consent.request({ address: userAddress, calls });
-      if (!consented) throw new UserFacingError(refusal.reason);
+      const consented = await deps.consent.request({ address: userAddress, calls, reason });
+      if (!consented) throw new UserFacingError(reason);
       return (needsCosigning ? cosignedFallback : fallback).execute(input);
     },
   };

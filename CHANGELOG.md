@@ -2,6 +2,12 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.261.0] — 2026-12-28
+
+### Added
+
+- `SelfFundConsentHandler` receives the reason the network fee is not covered, as its second argument.
+
 ## [0.260.0] — 2026-12-27
 
 ### Added
