@@ -218,6 +218,13 @@ export type {
   EscapeStatusName,
 } from "./media-wallet/index.js";
 
+export {
+  verifyPrivatePayment,
+  type PrivatePayment,
+  type PrivatePaymentProof,
+  type VerifyPrivatePaymentParams,
+} from "./private-payments/payment-proof.js";
+
 export * from "../wallet/index.js";
 export * from "../session/session-wallet.js";
 export * from "../session/wallet-recovery.js";

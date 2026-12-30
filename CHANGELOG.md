@@ -2,6 +2,12 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.266.0] — 2026-12-30
+
+### Added
+
+- `verifyPrivatePayment(provider, { pool, token, recipient, proof })` reads one private STRK20 payment from a proof the payer shares, and returns its amount and date, or null when the proof shows no payment to that recipient. It throws when the chain can't be read. The caller must still check that the person asking controls `proof.sender`.
+
 ## [0.265.0] — 2026-12-30
 
 ### Changed
