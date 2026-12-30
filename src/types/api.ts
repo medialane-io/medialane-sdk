@@ -611,21 +611,14 @@ export interface ApiBrlDepositFee {
   feeCentavos: number;
 }
 
-export interface BoletoPayer {
-  name: string;
-  taxId: string;
-  address: string;
-  postalCode: string;
+export interface BrlDepositParams {
+  centavos: number;
 }
-
-export type BrlDepositParams =
-  | { method: "pix"; centavos: number }
-  | { method: "boleto"; centavos: number; payer: BoletoPayer };
 
 export interface ApiBrlDeposit {
   reference: string;
   totalCentavos: number;
-  pixCode: string | null;
+  pixCode: string;
 }
 
 export interface ApiFundingMethod {
