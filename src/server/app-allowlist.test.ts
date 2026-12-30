@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { BASE_APP_ALLOW, PUBLIC_CACHEABLE_GETS, extendAllow } from "./app-allowlist.js";
+import { BASE_APP_ALLOW, MEDIA_WALLET_ALLOW, PUBLIC_CACHEABLE_GETS, extendAllow } from "./app-allowlist.js";
 
 const allowed = (allow: Record<string, RegExp[]>, method: string, path: string) =>
   (allow[method] ?? []).some((re) => re.test(path));
@@ -38,4 +38,12 @@ test("internal and admin routes are never allowed", () => {
 test("public reads cached at the edge never include orders", () => {
   expect(PUBLIC_CACHEABLE_GETS.some((re) => re.test("collections"))).toBe(true);
   expect(PUBLIC_CACHEABLE_GETS.some((re) => re.test("orders/token/0x1/1"))).toBe(false);
+});
+
+test("the Media Wallet routes repeat nothing in the base and open nothing internal", () => {
+  const base = new Set(Object.entries(BASE_APP_ALLOW).flatMap(([method, routes]) => routes.map((re) => `${method} ${re}`)));
+  expect(Object.entries(MEDIA_WALLET_ALLOW).flatMap(([method, routes]) => routes.map((re) => `${method} ${re}`)).filter((route) => base.has(route))).toEqual([]);
+  for (const path of ["portal/me", "portal/keys", "business/provisioning", "users/me/wallet/key"]) {
+    for (const method of ["GET", "POST"]) expect(allowed(MEDIA_WALLET_ALLOW, method, path)).toBe(false);
+  }
 });
