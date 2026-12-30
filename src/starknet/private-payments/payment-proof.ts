@@ -24,6 +24,9 @@ export interface VerifyPrivatePaymentParams {
 
 type PoolReader = Pick<ProviderInterface, "callContract" | "getTransactionReceipt" | "getBlockWithTxHashes">;
 
+/** The STRK20 privacy pool on Starknet mainnet. */
+export const STRK20_POOL_ADDRESS = "0x040337b1af3c663e86e333bab5a4b28da8d4652a15a69beee2b677776ffe812a";
+
 const FIELD_PRIME = 2n ** 251n + 17n * 2n ** 192n + 1n;
 const OPEN_NOTE_SALT = 1n;
 const MAX_INDEX = 2 ** 32 - 1;
@@ -53,9 +56,15 @@ function felt(value: string): bigint | null {
   return n > 0n && n < FIELD_PRIME ? n : null;
 }
 
+/** Whether an address is registered with the pool, so it can be paid privately. */
+export async function canReceivePrivately(provider: Pick<PoolReader, "callContract">, pool: string, address: string): Promise<boolean> {
+  const [key] = await provider.callContract({ contractAddress: pool, entrypoint: "get_public_key", calldata: [address] }, "latest");
+  return BigInt(key ?? 0) !== 0n;
+}
+
 /**
  * Reads one private payment from the STRK20 pool, or null when the proof does not show one to this recipient.
- * Throws when the chain cannot be read. The caller must still check that the person asking controls `proof.sender`.
+ * Throws when the chain cannot be read. The caller must still check that the person asking controls `proof.sender`. Never log or store the channel key.
  */
 export async function verifyPrivatePayment(
   provider: PoolReader,

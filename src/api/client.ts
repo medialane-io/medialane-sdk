@@ -16,6 +16,7 @@ import { createRemixApi, type RemixApi } from "./domains/remix.js";
 import { createCoinsApi, type CoinsApi } from "./domains/coins.js";
 import { createDropsApi, type DropsApi } from "./domains/drops.js";
 import { createSponsorshipApi, type SponsorshipApi } from "./domains/sponsorship.js";
+import { createSubscriptionsApi, type SubscriptionsApi } from "./domains/subscriptions.js";
 import { createRewardsApi, type RewardsApi } from "./domains/rewards.js";
 import { createPlatformApi, type PlatformApi } from "./domains/platform.js";
 import { createChainReadsApi, type ChainReadsApi } from "./domains/chainReads.js";
@@ -44,6 +45,7 @@ export class ApiClient {
   readonly coins: CoinsApi;
   readonly drops: DropsApi;
   readonly sponsorship: SponsorshipApi;
+  readonly subscriptions: SubscriptionsApi;
   readonly rewards: RewardsApi;
   readonly platform: PlatformApi;
   readonly chainReads: ChainReadsApi;
@@ -68,6 +70,7 @@ export class ApiClient {
     this.coins = createCoinsApi(t);
     this.drops = createDropsApi(t);
     this.sponsorship = createSponsorshipApi(t);
+    this.subscriptions = createSubscriptionsApi(t);
     this.rewards = createRewardsApi(t);
     this.platform = createPlatformApi(t);
     this.chainReads = createChainReadsApi(t);

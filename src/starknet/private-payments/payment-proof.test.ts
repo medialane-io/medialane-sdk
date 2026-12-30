@@ -1,6 +1,6 @@
 import { test, expect } from "bun:test";
 import { hash } from "starknet";
-import { channelMarker, noteAmount, noteId, verifyPrivatePayment } from "./payment-proof.js";
+import { canReceivePrivately, channelMarker, noteAmount, noteId, verifyPrivatePayment } from "./payment-proof.js";
 
 /** From starknet-privacy, sdk/tests/fixtures/cairo-reference-data.json: values computed by the pool's Cairo code. */
 const CAIRO = {
@@ -110,4 +110,10 @@ test("malformed proofs are refused without a chain read", async () => {
   for (const bad of [{ channelKey: "nope" }, { channelKey: "0x0" }, { index: -1 }, { index: 1.5 }, { index: 2 ** 32 }, { sender: "" }, { transactionHash: "0x" }]) {
     expect(await verify(silent, bad)).toBeNull();
   }
+});
+
+test("an address can be paid privately once it is registered with the pool", async () => {
+  expect(await canReceivePrivately(pool(), POOL, ARTIST)).toBe(true);
+  expect(await canReceivePrivately(pool({ key: 0n }), POOL, ARTIST)).toBe(false);
+  await expect(canReceivePrivately(pool({ fail: "get_public_key" }), POOL, ARTIST)).rejects.toThrow("node down");
 });

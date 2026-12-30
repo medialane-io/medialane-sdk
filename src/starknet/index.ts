@@ -219,11 +219,15 @@ export type {
 } from "./media-wallet/index.js";
 
 export {
+  STRK20_POOL_ADDRESS,
+  canReceivePrivately,
   verifyPrivatePayment,
   type PrivatePayment,
   type PrivatePaymentProof,
   type VerifyPrivatePaymentParams,
 } from "./private-payments/payment-proof.js";
+export { subscriptionAccessTypedData, type SubscriptionAccessInput } from "./private-payments/subscription-access.js";
+export { subscriptionEndsAt } from "./private-payments/subscription-end.js";
 
 export * from "../wallet/index.js";
 export * from "../session/session-wallet.js";

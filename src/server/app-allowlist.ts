@@ -36,6 +36,7 @@ export const BASE_APP_ALLOW: Readonly<Record<"GET" | "POST" | "PATCH", RegExp[]>
     /^orders\/user\/[^/]+$/,
     /^pop\/[^/]+\/claim-info$/,
     /^prices$/,
+    /^private-subscriptions\/[^/]+(\/payment)?$/,
     /^remix-offers$/,
     /^remix-offers\/[^/]+$/,
     /^rewards$/,
@@ -68,6 +69,7 @@ export const BASE_APP_ALLOW: Readonly<Record<"GET" | "POST" | "PATCH", RegExp[]>
     /^collections\/(register|sync-tx)$/,
     /^intents\/[a-z-]+$/,
     /^metadata\/(upload|upload-file|upload-directory)$/,
+    /^private-subscriptions(\/[^/]+\/(open|passes))?$/,
     /^remix-offers(\/(auto|self\/confirm|[^/]+\/(confirm|reject|extend)))?$/,
     /^rpc$/,
     /^swap\/quote$/,
@@ -78,6 +80,7 @@ export const BASE_APP_ALLOW: Readonly<Record<"GET" | "POST" | "PATCH", RegExp[]>
     /^collections\/[^/]+\/profile$/,
     /^creators\/[^/]+\/profile$/,
     /^intents\/[^/]+\/(confirm|signature)$/,
+    /^private-subscriptions\/[^/]+$/,
   ],
 };
 
