@@ -15,11 +15,13 @@ const PUBLIC_ROUTES: Record<string, RegExp[]> = {
     "stats", "prices", `remix-offers/${SEG}`,
     "sponsorship/offers", `sponsorship/offers/${SEG}`, `sponsorship/offers/${SEG}/bids`,
     "sponsorship/proposals", `sponsorship/proposals/${SEG}`, "sponsorship/licenses", `sponsorship/licenses/${SEG}`,
+    `private-subscriptions/(?!mine$)${SEG}`,
     "auth/email/exists",
   ].map((p) => new RegExp(`^${p}$`)),
   POST: [
     "auth/email/(request-code|verify-code|register-account|confirm)",
     "auth/siws/(nonce|verify)",
+    `private-subscriptions/${SEG}/open`,
   ].map((p) => new RegExp(`^${p}$`)),
 };
 

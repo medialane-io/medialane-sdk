@@ -10,7 +10,7 @@ All notable changes to `@medialane/sdk` are documented here.
 - `subscriptionEndsAt(payments, { price, periodDays })`: when a subscription ends. An early renewal adds to the time left.
 - `subscriptionAccessTypedData({ subscriptionId, expiresAt })`: what a subscriber signs to open the content.
 - `canReceivePrivately(provider, pool, address)`: whether an address is registered with the pool.
-- `client.subscriptions` and its request schemas, for private subscriptions. The apps' allowlist forwards its routes.
+- `client.subscriptions` and its request schemas, for private subscriptions. The apps' allowlist forwards its routes, and visitors can see a subscription and open its content without an account.
 - `STRK20_POOL_ADDRESS`.
 
 ## [0.265.0] — 2026-12-30
