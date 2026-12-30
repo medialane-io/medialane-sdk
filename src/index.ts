@@ -17,6 +17,7 @@ export type { CreatorsApi } from "./api/domains/creators.js";
 export type { AccountsApi } from "./api/domains/accounts.js";
 export type { AccountApi, WalletRecovery } from "./api/domains/account.js";
 export type { PortalApi, FundingApi } from "./api/domains/portal.js";
+export type { CreditsApi } from "./api/domains/credits.js";
 export type { BusinessApi, ProvisioningResult } from "./api/domains/business.js";
 export type { RemixApi } from "./api/domains/remix.js";
 export type { CoinsApi } from "./api/domains/coins.js";

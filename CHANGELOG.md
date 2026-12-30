@@ -2,6 +2,12 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.262.0] — 2026-12-28
+
+### Added
+
+- `credits.brlPrice()` and `credits.order()`.
+
 ## [0.261.0] — 2026-12-28
 
 ### Added
