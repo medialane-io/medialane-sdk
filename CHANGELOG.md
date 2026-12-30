@@ -2,6 +2,16 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.265.0] — 2026-12-30
+
+### Changed
+
+- `deposits.requestBrl()` takes only `centavos` and always returns a `pixCode`.
+
+### Removed
+
+- `BoletoPayer`.
+
 ## [0.264.0] — 2026-12-30
 
 ### Changed

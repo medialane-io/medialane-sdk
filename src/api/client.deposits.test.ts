@@ -28,7 +28,7 @@ test("the deposit fee is read from a route every app with a Media Wallet forward
 test("a deposit is posted as given to a route every app with a Media Wallet forwards", async () => {
   const deposit = { reference: "MLAB12CD34", totalCentavos: 12_835, pixCode: "000201" };
   const { calls, deposits } = stub(deposit);
-  expect(await deposits.requestBrl({ method: "pix", centavos: 10_000 })).toEqual(deposit);
-  expect(calls).toEqual([{ method: "POST", path: "/v1/deposits/brl", body: { method: "pix", centavos: 10_000 } }]);
+  expect(await deposits.requestBrl({ centavos: 10_000 })).toEqual(deposit);
+  expect(calls).toEqual([{ method: "POST", path: "/v1/deposits/brl", body: { centavos: 10_000 } }]);
   expect(forwarded(calls[0]!)).toBe(true);
 });
