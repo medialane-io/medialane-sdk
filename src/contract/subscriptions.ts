@@ -32,7 +32,7 @@ const payments = z
   .max(MAX_SUBSCRIPTION_PAYMENTS)
   .refine((all) => new Set(all.map((p) => p.index)).size === all.length, { error: "Each payment counts once" });
 
-/** The subscriber signs `subscriptionAccessTypedData`, and shows their private payments or the pass the artist gave them. */
+/** The subscriber signs `subscriptionAccessTypedData`, and shows their private payments or the pass the creator gave them. */
 const signedBySubscriber = {
   subscriber: address,
   expiresAt: z.number().int(),

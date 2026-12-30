@@ -16,14 +16,14 @@ const BASE = "/v1/private-subscriptions";
 
 export interface SubscriptionsApi {
   find(id: string): Promise<ApiSubscription | null>;
-  /** Where to send the private payment. Needs a signed-in wallet, so it is never shown publicly with the artist. */
+  /** Where to send the private payment. Needs a signed-in wallet, so it is never shown publicly with the creator. */
   payment(id: string): Promise<ApiSubscriptionPayment>;
   /** Opens the content. Medialane reads the channel key and forgets it; don't log or store it either. */
   open(id: string, params: OpenSubscriptionParams): Promise<ApiSubscriptionContent>;
   mine(): Promise<ApiOwnSubscription[]>;
   create(params: CreateSubscriptionParams): Promise<ApiOwnSubscription>;
   update(id: string, params: UpdateSubscriptionParams): Promise<ApiOwnSubscription>;
-  /** A pass the artist sends to one subscriber's wallet. Medialane keeps no record of it, so it can't be withdrawn. */
+  /** A pass the creator sends to one subscriber's wallet. Medialane keeps no record of it, so it can't be withdrawn. */
   createPass(id: string, params: SubscriptionPassParams): Promise<ApiSubscriptionPass>;
 }
 

@@ -17,9 +17,9 @@ const CAIRO = {
 };
 
 const POOL = "0x900";
-const FAN = "0x111";
-const ARTIST = "0x222";
-const ARTIST_KEY = 0x333n;
+const SUBSCRIBER = "0x111";
+const CREATOR = "0x222";
+const CREATOR_KEY = 0x333n;
 const USDC = "0x444";
 const CHANNEL_KEY = "0x555";
 const TX = "0x666";
@@ -36,14 +36,14 @@ function packed(amount: bigint, salt = SALT, at = 0) {
 }
 
 function pool(over: { exists?: boolean; key?: bigint; events?: unknown[]; status?: string; fail?: string; timestamp?: number } = {}) {
-  const marker = channelMarker(BigInt(CHANNEL_KEY), BigInt(FAN), BigInt(ARTIST), ARTIST_KEY);
+  const marker = channelMarker(BigInt(CHANNEL_KEY), BigInt(SUBSCRIBER), BigInt(CREATOR), CREATOR_KEY);
   const events = over.events ?? [
     { from_address: POOL, keys: [NOTE_CREATED, hex(noteId(BigInt(CHANNEL_KEY), BigInt(USDC), 0))], data: [hex(packed(PRICE))] },
   ];
   return {
     callContract: async ({ entrypoint, calldata }: { entrypoint: string; calldata: string[] }) => {
       if (over.fail === entrypoint) throw new Error("node down");
-      if (entrypoint === "get_public_key") return [hex(over.key ?? ARTIST_KEY)];
+      if (entrypoint === "get_public_key") return [hex(over.key ?? CREATOR_KEY)];
       if (entrypoint === "channel_exists") return [over.exists !== false && BigInt(calldata[0]!) === marker ? "0x1" : "0x0"];
       throw new Error(`unexpected ${entrypoint}`);
     },
@@ -55,8 +55,8 @@ function pool(over: { exists?: boolean; key?: bigint; events?: unknown[]; status
   } as never;
 }
 
-const proof = { channelKey: CHANNEL_KEY, sender: FAN, index: 0, transactionHash: TX };
-const verify = (provider: never, p: Partial<typeof proof> = {}, recipient = ARTIST, token = USDC) =>
+const proof = { channelKey: CHANNEL_KEY, sender: SUBSCRIBER, index: 0, transactionHash: TX };
+const verify = (provider: never, p: Partial<typeof proof> = {}, recipient = CREATOR, token = USDC) =>
   verifyPrivatePayment(provider, { pool: POOL, token, recipient, proof: { ...proof, ...p } });
 
 test("the hashes and the amount match the pool's own Cairo values", () => {
@@ -69,7 +69,7 @@ test("a real payment gives its amount and date", async () => {
   expect(await verify(pool())).toEqual({ amount: PRICE, paidAt: 1_800_000_000 });
 });
 
-test("a payment to someone else is not accepted for this artist", async () => {
+test("a payment to someone else is not accepted for this creator", async () => {
   expect(await verify(pool(), {}, "0x223")).toBeNull();
 });
 
@@ -87,7 +87,7 @@ test("a recipient not registered with the pool is refused", async () => {
 
 test("another payment number or token is refused", async () => {
   expect(await verify(pool(), { index: 1 })).toBeNull();
-  expect(await verify(pool(), {}, ARTIST, "0x445")).toBeNull();
+  expect(await verify(pool(), {}, CREATOR, "0x445")).toBeNull();
 });
 
 test("the same event from another contract is refused", async () => {
@@ -113,7 +113,7 @@ test("malformed proofs are refused without a chain read", async () => {
 });
 
 test("an address can be paid privately once it is registered with the pool", async () => {
-  expect(await canReceivePrivately(pool(), POOL, ARTIST)).toBe(true);
-  expect(await canReceivePrivately(pool({ key: 0n }), POOL, ARTIST)).toBe(false);
-  await expect(canReceivePrivately(pool({ fail: "get_public_key" }), POOL, ARTIST)).rejects.toThrow("node down");
+  expect(await canReceivePrivately(pool(), POOL, CREATOR)).toBe(true);
+  expect(await canReceivePrivately(pool({ key: 0n }), POOL, CREATOR)).toBe(false);
+  await expect(canReceivePrivately(pool({ fail: "get_public_key" }), POOL, CREATOR)).rejects.toThrow("node down");
 });

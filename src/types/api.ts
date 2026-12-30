@@ -609,7 +609,7 @@ export interface ApiCreditPayment {
 
 export interface ApiSubscription {
   id: string;
-  /** The artist's wallet, as shown on their profile. Never the receiving address. */
+  /** The creator's wallet, as shown on their profile. Never the receiving address. */
   creator: string;
   title: string;
   description: string | null;
@@ -622,7 +622,7 @@ export interface ApiSubscription {
   createdAt: string;
 }
 
-/** What only the artist sees. */
+/** What only the creator sees. */
 export interface ApiOwnSubscription extends ApiSubscription {
   receivingAddress: string;
   contentUrl: string;
