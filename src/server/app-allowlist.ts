@@ -19,7 +19,6 @@ export const BASE_APP_ALLOW: Readonly<Record<"GET" | "POST" | "PATCH", RegExp[]>
     /^collections\/[^/]+\/gated-content$/,
     /^collections\/[^/]+\/profile$/,
     /^collections\/[^/]+\/tokens$/,
-    /^credits\/brl-price$/,
     /^creators\/[^/]+\/hidden$/,
     /^creators\/[^/]+\/profile$/,
     /^creators\/by-username\/[^/]+$/,
@@ -67,7 +66,6 @@ export const BASE_APP_ALLOW: Readonly<Record<"GET" | "POST" | "PATCH", RegExp[]>
     /^coins\/sync$/,
     /^collection-slug-claims$/,
     /^collections\/(register|sync-tx)$/,
-    /^credits\/orders$/,
     /^intents\/[a-z-]+$/,
     /^metadata\/(upload|upload-file|upload-directory)$/,
     /^remix-offers(\/(auto|self\/confirm|[^/]+\/(confirm|reject|extend)))?$/,
@@ -80,6 +78,25 @@ export const BASE_APP_ALLOW: Readonly<Record<"GET" | "POST" | "PATCH", RegExp[]>
     /^collections\/[^/]+\/profile$/,
     /^creators\/[^/]+\/profile$/,
     /^intents\/[^/]+\/(confirm|signature)$/,
+  ],
+};
+
+/** Routes the shared Media Wallet, sign-in and recovery screens call. Apps with a Media Wallet add it with `extendAllow`. */
+export const MEDIA_WALLET_ALLOW: Readonly<Record<"GET" | "POST", RegExp[]>> = {
+  GET: [
+    /^auth\/email\/exists$/,
+    /^credits\/brl-price$/,
+    /^users\/me$/,
+    /^users\/me\/wallet\/recovery$/,
+    /^wallet-activity$/,
+  ],
+  POST: [
+    /^auth\/email\/(request-code|verify-code)$/,
+    /^credits\/orders$/,
+    /^paymaster\/(invoke|deploy)\/(build|execute)$/,
+    /^users\/me\/(email|wallet|wallet\/recover-with-key)$/,
+    /^users\/me\/support$/,
+    /^users\/me\/wallet\/recovery(\/complete)?$/,
   ],
 };
 

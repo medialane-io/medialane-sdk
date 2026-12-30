@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
 import { ApiClient } from "./client.js";
-import { BASE_APP_ALLOW } from "../server/app-allowlist.js";
+import { MEDIA_WALLET_ALLOW } from "../server/app-allowlist.js";
 
 const realFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = realFetch; });
@@ -15,9 +15,9 @@ function stub(data: unknown) {
 }
 
 const forwarded = ({ method, path }: { method: string; path: string }) =>
-  BASE_APP_ALLOW[method as "GET" | "POST"].some((re) => re.test(path.replace("/v1/", "")));
+  MEDIA_WALLET_ALLOW[method as "GET" | "POST"].some((re) => re.test(path.replace("/v1/", "")));
 
-test("the price in reais is read from a route every app forwards", async () => {
+test("the price in reais is read from a route every app with a Media Wallet forwards", async () => {
   const price = { centavosPerCredit: 5.6691, feeCentavos: 2835 };
   const { calls, credits } = stub(price);
   expect(await credits.brlPrice()).toEqual(price);
@@ -25,7 +25,7 @@ test("the price in reais is read from a route every app forwards", async () => {
   expect(forwarded(calls[0]!)).toBe(true);
 });
 
-test("an order is posted as given to a route every app forwards", async () => {
+test("an order is posted as given to a route every app with a Media Wallet forwards", async () => {
   const order = { reference: "MLAB12CD34", credits: 5000, centavos: 28346, pixCode: "000201" };
   const { calls, credits } = stub(order);
   expect(await credits.order({ method: "pix", credits: 5000 })).toEqual(order);

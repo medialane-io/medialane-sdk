@@ -2,6 +2,16 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.263.0] — 2026-12-29
+
+### Added
+
+- `MEDIA_WALLET_ALLOW`: the routes the shared Media Wallet screens call.
+
+### Changed
+
+- The `credits` routes move from `BASE_APP_ALLOW` to `MEDIA_WALLET_ALLOW`.
+
 ## [0.262.0] — 2026-12-28
 
 ### Added
