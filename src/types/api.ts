@@ -607,6 +607,71 @@ export interface ApiCreditPayment {
   createdAt: string;
 }
 
+export interface ApiSubscription {
+  id: string;
+  /** The creator's wallet, as shown on their profile. Never the receiving address. */
+  creator: string;
+  title: string;
+  description: string | null;
+  image: string | null;
+  contentTitle: string | null;
+  /** USDC base units. */
+  price: string;
+  periodDays: number;
+  active: boolean;
+  createdAt: string;
+}
+
+/** What only the creator sees. */
+export interface ApiOwnSubscription extends ApiSubscription {
+  receivingAddress: string;
+  contentUrl: string;
+}
+
+export interface ApiSubscriptionPayment {
+  receivingAddress: string;
+  token: string;
+  price: string;
+}
+
+export interface ApiSubscriptionContent {
+  title: string | null;
+  url: string;
+  endsAt: string;
+}
+
+export interface ApiSubscriptionPass {
+  pass: string;
+  endsAt: string;
+}
+
+export interface CreateSubscriptionParams {
+  title: string;
+  description?: string | null;
+  image?: string | null;
+  contentTitle?: string | null;
+  contentUrl: string;
+  price: string;
+  periodDays: number;
+  receivingAddress: string;
+}
+
+export type UpdateSubscriptionParams = Partial<
+  Pick<CreateSubscriptionParams, "title" | "description" | "image" | "contentTitle" | "contentUrl">
+> & { active?: boolean };
+
+/** `signature` is the subscriber's signature of `subscriptionAccessTypedData`. */
+export type OpenSubscriptionParams = { subscriber: string; expiresAt: number; signature: string[] } & (
+  | { channelKey: string; payments: { index: number; transactionHash: string }[] }
+  | { pass: string }
+);
+
+export interface SubscriptionPassParams {
+  subscriber: string;
+  /** One period when left out. */
+  days?: number;
+}
+
 export interface ApiBrlDepositFee {
   feeCentavos: number;
 }

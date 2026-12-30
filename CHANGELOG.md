@@ -2,6 +2,17 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.266.0] — 2026-12-30
+
+### Added
+
+- `verifyPrivatePayment(provider, { pool, token, recipient, proof })` reads one private STRK20 payment from a proof the payer shares, and returns its amount and date, or null when the proof shows no payment to that recipient. It throws when the chain can't be read. The caller must still check that the person asking controls `proof.sender`, and never log or store the channel key.
+- `subscriptionEndsAt(payments, { price, periodDays })`: when a subscription ends. An early renewal adds to the time left.
+- `subscriptionAccessTypedData({ subscriptionId, expiresAt })`: what a subscriber signs to open the content.
+- `canReceivePrivately(provider, pool, address)`: whether an address is registered with the pool.
+- `client.subscriptions` and its request schemas, for private subscriptions. The apps' allowlist forwards its routes.
+- `STRK20_POOL_ADDRESS`.
+
 ## [0.265.0] — 2026-12-30
 
 ### Changed
