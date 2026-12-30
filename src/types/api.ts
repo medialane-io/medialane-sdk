@@ -607,8 +607,7 @@ export interface ApiCreditPayment {
   createdAt: string;
 }
 
-export interface ApiCreditBrlPrice {
-  centavosPerCredit: number;
+export interface ApiBrlDepositFee {
   feeCentavos: number;
 }
 
@@ -619,14 +618,13 @@ export interface BoletoPayer {
   postalCode: string;
 }
 
-export type CreditOrderParams =
-  | { method: "pix"; credits: number }
-  | { method: "boleto"; credits: number; payer: BoletoPayer };
+export type BrlDepositParams =
+  | { method: "pix"; centavos: number }
+  | { method: "boleto"; centavos: number; payer: BoletoPayer };
 
-export interface ApiCreditOrder {
+export interface ApiBrlDeposit {
   reference: string;
-  credits: number;
-  centavos: number;
+  totalCentavos: number;
   pixCode: string | null;
 }
 

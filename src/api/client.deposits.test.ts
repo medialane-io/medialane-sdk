@@ -11,24 +11,24 @@ function stub(data: unknown) {
     calls.push({ method: init?.method ?? "GET", path: new URL(url).pathname, body: init?.body ? JSON.parse(init.body as string) : null });
     return Response.json({ data });
   }) as unknown as typeof fetch;
-  return { calls, credits: new ApiClient({ baseUrl: "https://api.test.invalid" }).credits };
+  return { calls, deposits: new ApiClient({ baseUrl: "https://api.test.invalid" }).deposits };
 }
 
 const forwarded = ({ method, path }: { method: string; path: string }) =>
   MEDIA_WALLET_ALLOW[method as "GET" | "POST"].some((re) => re.test(path.replace("/v1/", "")));
 
-test("the price in reais is read from a route every app with a Media Wallet forwards", async () => {
-  const price = { centavosPerCredit: 5.6691, feeCentavos: 2835 };
-  const { calls, credits } = stub(price);
-  expect(await credits.brlPrice()).toEqual(price);
-  expect(calls).toEqual([{ method: "GET", path: "/v1/credits/brl-price", body: null }]);
+test("the deposit fee is read from a route every app with a Media Wallet forwards", async () => {
+  const price = { feeCentavos: 2835 };
+  const { calls, deposits } = stub(price);
+  expect(await deposits.brlFee()).toEqual(price);
+  expect(calls).toEqual([{ method: "GET", path: "/v1/deposits/brl", body: null }]);
   expect(forwarded(calls[0]!)).toBe(true);
 });
 
-test("an order is posted as given to a route every app with a Media Wallet forwards", async () => {
-  const order = { reference: "MLAB12CD34", credits: 5000, centavos: 28346, pixCode: "000201" };
-  const { calls, credits } = stub(order);
-  expect(await credits.order({ method: "pix", credits: 5000 })).toEqual(order);
-  expect(calls).toEqual([{ method: "POST", path: "/v1/credits/orders", body: { method: "pix", credits: 5000 } }]);
+test("a deposit is posted as given to a route every app with a Media Wallet forwards", async () => {
+  const deposit = { reference: "MLAB12CD34", totalCentavos: 12_835, pixCode: "000201" };
+  const { calls, deposits } = stub(deposit);
+  expect(await deposits.requestBrl({ method: "pix", centavos: 10_000 })).toEqual(deposit);
+  expect(calls).toEqual([{ method: "POST", path: "/v1/deposits/brl", body: { method: "pix", centavos: 10_000 } }]);
   expect(forwarded(calls[0]!)).toBe(true);
 });

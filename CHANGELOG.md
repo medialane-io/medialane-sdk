@@ -2,6 +2,12 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.264.0] — 2026-12-30
+
+### Changed
+
+- `deposits.brlFee()` and `deposits.requestBrl()` replace `credits.brlPrice()` and `credits.order()`.
+
 ## [0.263.0] — 2026-12-29
 
 ### Added

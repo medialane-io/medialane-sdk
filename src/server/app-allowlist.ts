@@ -85,14 +85,14 @@ export const BASE_APP_ALLOW: Readonly<Record<"GET" | "POST" | "PATCH", RegExp[]>
 export const MEDIA_WALLET_ALLOW: Readonly<Record<"GET" | "POST", RegExp[]>> = {
   GET: [
     /^auth\/email\/exists$/,
-    /^credits\/brl-price$/,
+    /^deposits\/brl$/,
     /^users\/me$/,
     /^users\/me\/wallet\/recovery$/,
     /^wallet-activity$/,
   ],
   POST: [
     /^auth\/email\/(request-code|verify-code)$/,
-    /^credits\/orders$/,
+    /^deposits\/brl$/,
     /^paymaster\/(invoke|deploy)\/(build|execute)$/,
     /^users\/me\/(email|wallet|wallet\/recover-with-key)$/,
     /^users\/me\/support$/,
