@@ -17,7 +17,7 @@ test("every passport call goes to a route the apps forward, with full addresses"
   }) as unknown as typeof fetch;
   const api = new ApiClient({ baseUrl: "https://api.test.invalid" }).passports;
 
-  await api.list({ organizer: "0xa" });
+  await api.list({ creator: "0xa" });
   await api.list({ holder: "0xb", page: 2, limit: 10 });
   await api.list({ query: "art week" });
   await api.find("0xa");
@@ -25,7 +25,7 @@ test("every passport call goes to a route the apps forward, with full addresses"
   await api.holders("0xa", { page: 3 });
 
   expect(calls).toEqual([
-    `passports?organizer=${A}`,
+    `passports?creator=${A}`,
     `passports?holder=${B}&page=2&limit=10`,
     "passports?query=art+week",
     `passports/${A}`,

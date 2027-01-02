@@ -56,13 +56,14 @@ export {
   type PopClaimState,
 } from "./pop-claim.js";
 export {
-  PASSPORT_MAX_STAMPS,
+  PASSPORT_MAX_COLLECTIONS,
   parsePassportCode,
   passportCalls,
-  passportHeldStamps,
+  passportHeld,
   passportIsComplete,
   passportProgress,
   readPassport,
+  readPassportCollection,
   type PassportOnchain,
 } from "./passport.js";
 export { DROP_MAX_CLAIM_QUANTITY, dropCalls, dropMintCost, toContractTerms as toDropContractTerms, type DropMintCost } from "./drop-calls.js";

@@ -67,11 +67,11 @@ export const PassportFactoryABI = [
             "type": "core::byte_array::ByteArray"
           },
           {
-            "name": "stamps",
+            "name": "collections",
             "type": "core::array::Span::<core::starknet::contract_address::ContractAddress>"
           },
           {
-            "name": "required",
+            "name": "goal",
             "type": "core::integer::u32"
           }
         ],
@@ -154,7 +154,7 @@ export const PassportFactoryABI = [
         "kind": "key"
       },
       {
-        "name": "organizer",
+        "name": "creator",
         "type": "core::starknet::contract_address::ContractAddress",
         "kind": "key"
       },
@@ -179,12 +179,12 @@ export const PassportFactoryABI = [
         "kind": "data"
       },
       {
-        "name": "stamps",
+        "name": "collections",
         "type": "core::array::Span::<core::starknet::contract_address::ContractAddress>",
         "kind": "data"
       },
       {
-        "name": "required",
+        "name": "goal",
         "type": "core::integer::u32",
         "kind": "data"
       }

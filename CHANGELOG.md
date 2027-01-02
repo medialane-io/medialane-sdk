@@ -6,12 +6,12 @@ All notable changes to `@medialane/sdk` are documented here.
 
 ### Added
 
-- `nft-passport` service: soulbound passports people fill by holding stamps, which are other soulbound collections such as POP. Its contract is not deployed yet, so the service has no `onchain` coordinates, `STARKNET_PASSPORT_FACTORY_CONTRACT` is undefined, and creating a passport is refused.
-- `passportCalls`, `readPassport`, `passportProgress`, `passportIsComplete`, `passportHeldStamps` and `PASSPORT_MAX_STAMPS`. Check `passportIsComplete` before granting anything.
-- `parsePassportCode(text)`: the address in the code a person shows to receive a stamp.
-- `create-collection` accepts `stamps` and `required` for `nft-passport`, and a `passport-manage` intent mints, burns and adds a stamp.
+- `nft-passport` service: soulbound passports over any NFT collections, completed by holding a number of their NFTs. Its contract is not deployed yet, so the service has no `onchain` coordinates, `STARKNET_PASSPORT_FACTORY_CONTRACT` is undefined, and creating a passport is refused.
+- `passportCalls`, `readPassport`, `passportProgress`, `passportIsComplete`, `passportHeld`, `readPassportCollection` and `PASSPORT_MAX_COLLECTIONS`. Check `passportIsComplete` before granting anything.
+- `parsePassportCode(text)`: the address in the code a person shows to receive an NFT at an event.
+- `create-collection` accepts `collections` and `goal` for `nft-passport`, and a `passport-manage` intent mints, burns and adds a collection.
 - `passportHref(contract)`: a passport's page, the same path in every app.
-- `client.passports`: passports, searched by name or organizer, one person's stamps, and a passport's holders with how many completed it. The apps' allowlist forwards its routes.
+- `client.passports`: passports, searched by name or creator, and who has one. The apps' allowlist forwards its routes.
 - `readAssetOrigin` reports the `passport` family.
 - `requestAccountLink`, `answerAccountLink`, `prepareAccountLink` and `finishAccountLink`: bring a wallet from one Medialane app into another. The app that holds the wallet accepts a request only from the window that opened it, and only from the origins it lists.
 - `walletApp(id)` and `otherWalletApps(self)`: the Medialane apps that can share a wallet, with their addresses. Every app reads this one list.

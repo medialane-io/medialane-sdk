@@ -326,7 +326,7 @@ export const PassportABI = [
       },
       {
         "type": "function",
-        "name": "add_stamp",
+        "name": "add_collection",
         "inputs": [
           {
             "name": "collection",
@@ -338,7 +338,7 @@ export const PassportABI = [
       },
       {
         "type": "function",
-        "name": "stamps",
+        "name": "collections",
         "inputs": [],
         "outputs": [
           {
@@ -349,7 +349,7 @@ export const PassportABI = [
       },
       {
         "type": "function",
-        "name": "required",
+        "name": "goal",
         "inputs": [],
         "outputs": [
           {
@@ -360,7 +360,7 @@ export const PassportABI = [
       },
       {
         "type": "function",
-        "name": "organizer",
+        "name": "creator",
         "inputs": [],
         "outputs": [
           {
@@ -458,15 +458,15 @@ export const PassportABI = [
         "type": "core::byte_array::ByteArray"
       },
       {
-        "name": "organizer",
+        "name": "creator",
         "type": "core::starknet::contract_address::ContractAddress"
       },
       {
-        "name": "stamps",
+        "name": "collections",
         "type": "core::array::Span::<core::starknet::contract_address::ContractAddress>"
       },
       {
-        "name": "required",
+        "name": "goal",
         "type": "core::integer::u32"
       }
     ]
@@ -567,7 +567,7 @@ export const PassportABI = [
   },
   {
     "type": "event",
-    "name": "nft_passport::events::StampAdded",
+    "name": "nft_passport::events::CollectionAdded",
     "kind": "struct",
     "members": [
       {
@@ -605,8 +605,8 @@ export const PassportABI = [
         "kind": "flat"
       },
       {
-        "name": "StampAdded",
-        "type": "nft_passport::events::StampAdded",
+        "name": "CollectionAdded",
+        "type": "nft_passport::events::CollectionAdded",
         "kind": "nested"
       },
       {

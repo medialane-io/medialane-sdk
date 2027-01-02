@@ -137,7 +137,7 @@ const SERVICES = {
   "nft-passport": {
     id: "nft-passport",
     displayName: "NFT Passport",
-    description: "A soulbound passport people fill by collecting stamps, such as POP credentials, from a set of events.",
+    description: "A soulbound passport over any NFT collections, with a number of NFTs to collect.",
     standard: "ERC721",
     provenance: "MEDIALANE",
     onchain: SN.passport && {
@@ -147,7 +147,7 @@ const SERVICES = {
     capabilities: ["claim"],
     events: [
       { name: "PassportCreated", emittedBy: "factory" },
-      { name: "StampAdded", emittedBy: "instance" },
+      { name: "CollectionAdded", emittedBy: "instance" },
     ],
     metadataSchema: { licenseDefault: "CC BY-SA" },
   },

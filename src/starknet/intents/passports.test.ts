@@ -7,50 +7,50 @@ import { buildIntent, canBuildRequest } from "./build.js";
 import { createPassport } from "./passports.js";
 
 const config = resolveConfig({});
-const manage = (p: Record<string, unknown>) => buildIntent("passport-manage", { owner: "0x1", collection: "0xabc", ...p }, undefined, config).calls;
-const create = { owner: "0x1", name: "Tour", symbol: "TOUR", baseUri: "ipfs://p", service: "nft-passport" as const, stamps: ["0x1", "0x2"], required: 2 };
+const manage = (p: Record<string, unknown>) => buildIntent("passport-manage", { owner: "0x1", passport: "0xabc", ...p }, undefined, config).calls;
+const create = { owner: "0x1", name: "Tour", symbol: "TOUR", baseUri: "ipfs://p", service: "nft-passport" as const, collections: ["0x1", "0x2"], goal: 3 };
 
 describe("passport-manage", () => {
-  test("mint, burn and add_stamp build their calls", () => {
+  test("mint, burn and add_collection build their calls", () => {
     expect(manage({ action: "mint" })).toEqual([passportCalls.mint("0xabc")]);
     expect(manage({ action: "burn", tokenId: "7" })).toEqual([passportCalls.burn("0xabc", "7")]);
-    expect(manage({ action: "add_stamp", stamp: "0x5" })).toEqual([passportCalls.addStamp("0xabc", "0x5")]);
+    expect(manage({ action: "add_collection", collection: "0x5" })).toEqual([passportCalls.addCollection("0xabc", "0x5")]);
   });
 
-  test("burn needs the token and add_stamp needs the stamp", () => {
+  test("burn needs the token and add_collection needs the collection", () => {
     expect(() => manage({ action: "burn" })).toThrow("tokenId is required");
-    expect(() => manage({ action: "add_stamp" })).toThrow("stamp is required");
+    expect(() => manage({ action: "add_collection" })).toThrow("collection is required");
   });
 
   test("the app can always build it", () => {
-    expect(canBuildRequest("passport-manage", { owner: "0x1", collection: "0xabc", action: "mint" })).toBe(true);
+    expect(canBuildRequest("passport-manage", { owner: "0x1", passport: "0xabc", action: "mint" })).toBe(true);
   });
 
   test("an unknown action is rejected", () => {
-    expect(passportManageSchema.safeParse({ owner: "0x1", collection: "0x2", action: "remove_stamp" }).success).toBe(false);
+    expect(passportManageSchema.safeParse({ owner: "0x1", passport: "0x2", action: "remove_collection" }).success).toBe(false);
   });
 });
 
 describe("creating a passport", () => {
-  test("goes to the factory with its stamps and rule", () => {
+  test("goes to the factory with its collections and goal", () => {
     expect(createPassport(create, "0xfac")).toEqual(passportCalls.create("0xfac", create));
   });
 
   test("is refused before signing when the contract would refuse it", () => {
-    expect(() => createPassport({ ...create, stamps: [] }, "0xfac")).toThrow("Choose at least one stamp");
-    expect(() => createPassport({ ...create, required: 3 }, "0xfac")).toThrow("required must be between 1 and 2");
-    expect(() => createPassport({ ...create, required: 0 }, "0xfac")).toThrow("required must be between 1 and 2");
-    expect(() => createPassport({ ...create, stamps: ["0x1", "0x01"] }, "0xfac")).toThrow("Each stamp can be listed once");
+    expect(() => createPassport({ ...create, collections: [] }, "0xfac")).toThrow("Choose at least one collection");
+    expect(() => createPassport({ ...create, goal: undefined }, "0xfac")).toThrow("goal is required");
+    expect(() => createPassport({ ...create, collections: ["0x1", "0x01"] }, "0xfac")).toThrow("Each collection can be listed once");
   });
 
   test("is refused while no factory is deployed", () => {
     expect(() => createPassport(create, undefined)).toThrow("NFT Passport is not available yet");
   });
 
-  test("more than 50 stamps are rejected", () => {
-    const stamps = (n: number) => Array.from({ length: n }, (_, i) => `0x${(i + 1).toString(16)}`);
-    expect(createCollectionSchema.safeParse({ ...create, stamps: stamps(50) }).success).toBe(true);
-    expect(createCollectionSchema.safeParse({ ...create, stamps: stamps(51) }).success).toBe(false);
+  test("more than 50 collections, or a goal the contract cannot hold, are rejected", () => {
+    const collections = (n: number) => Array.from({ length: n }, (_, i) => `0x${(i + 1).toString(16)}`);
+    expect(createCollectionSchema.safeParse({ ...create, collections: collections(50) }).success).toBe(true);
+    expect(createCollectionSchema.safeParse({ ...create, collections: collections(51) }).success).toBe(false);
+    expect([1, 0xffffffff, 0, 2 ** 32, 1.5].map((goal) => createCollectionSchema.safeParse({ ...create, goal }).success)).toEqual([true, true, false, false, false]);
   });
 });
 

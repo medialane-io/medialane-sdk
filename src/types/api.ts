@@ -379,41 +379,34 @@ export interface ApiDrop {
   createdBlock: string;
 }
 
-export interface ApiPassportStamp {
+export interface ApiPassportCollection {
   contractAddress: string;
+  /** Null, like the name and image, for a collection that is not indexed. */
+  service: string | null;
   name: string | null;
   image: string | null;
 }
 
+/** What a passport is. What someone holds is never here: the contract answers that. */
 export interface ApiPassport {
   contractAddress: string;
-  organizer: string;
+  creator: string;
   name: string | null;
   symbol: string | null;
   description: string | null;
   image: string | null;
-  /** How many stamps complete it. */
-  required: number;
-  stamps: ApiPassportStamp[];
+  /** How many NFTs of its collections complete it. */
+  goal: number;
+  collections: ApiPassportCollection[];
   holders: number;
   createdBlock: string;
-  /** For the requested holder: the stamps they hold and their passport's token, or null without one. */
-  held?: string[];
+  /** For the requested holder: their passport's token, or null without one. */
   tokenId?: string | null;
-}
-
-/** Every holder is counted, whichever page was asked for. */
-export interface ApiPassportHoldersMeta extends ApiMeta {
-  total: number;
-  /** How many of them hold enough stamps. */
-  complete: number;
 }
 
 export interface ApiPassportHolder {
   address: string;
   tokenId: string;
-  held: number;
-  complete: boolean;
 }
 
 export interface ApiDropFee {
@@ -1121,7 +1114,7 @@ export type PopManageAction = "issue" | "set_allowlist_root";
 
 export type CreatePopManageIntentParams = z.input<typeof intents.popManageSchema>;
 
-export type PassportManageAction = "mint" | "burn" | "add_stamp";
+export type PassportManageAction = "mint" | "burn" | "add_collection";
 
 export type CreatePassportManageIntentParams = z.input<typeof intents.passportManageSchema>;
 

@@ -111,7 +111,7 @@ The calls each Launchpad service sends are plain functions that return `Call` va
 | Builder | What it builds |
 |---|---|
 | `popCalls`, `popFactoryCalls` | Proof of participation badges: create, claim, issue, burn |
-| `passportCalls`, `readPassport`, `passportProgress`, `passportIsComplete` | Soulbound passports filled by holding stamps, read from the contract |
+| `passportCalls`, `readPassport`, `passportProgress`, `passportIsComplete` | Soulbound passports over any NFT collections, with progress read from the contract |
 | `dropCalls`, `buildDropClaimCalls` | Timed collection drops, including the priced claim with the platform fee |
 | `editionCalls` | Limited editions collections |
 | `buildCreateCreatorCoinCall`, `buildLaunchOnEkuboCalls` | Coins with a public trading pool |

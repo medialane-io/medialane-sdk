@@ -107,8 +107,8 @@ export const createCollectionSchema = z.object({
   }).optional(),
   allowlistRoot: felt.optional(),
 
-  stamps: z.array(address).max(50).optional(),
-  required: z.number().int().positive().optional(),
+  collections: z.array(address).max(50).optional(),
+  goal: z.number().int().positive().max(0xffffffff).optional(),
   built: builtIntentSchema.optional(),
 });
 
@@ -309,9 +309,9 @@ export const popManageSchema = z.object({
 });
 export const passportManageSchema = z.object({
   owner: address,
-  collection: address,
-  action: z.enum(["mint", "burn", "add_stamp"]),
+  passport: address,
+  action: z.enum(["mint", "burn", "add_collection"]),
   tokenId: uint.optional(),
-  stamp: address.optional(),
+  collection: address.optional(),
   built: builtIntentSchema.optional(),
 });
