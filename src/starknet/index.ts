@@ -242,5 +242,6 @@ export { subscriptionEndsAt } from "./private-payments/subscription-end.js";
 
 export * from "../wallet/index.js";
 export * from "../session/session-wallet.js";
+export * from "../session/account-link.js";
 export * from "../session/wallet-recovery.js";
 export { UserFacingError } from "../errors.js";
