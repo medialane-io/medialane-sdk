@@ -1,5 +1,5 @@
 import type { Transport } from "../transport.js";
-import type { ApiPassport, ApiPassportHolder, ApiResponse } from "../../types/api.js";
+import type { ApiPassport, ApiPassportHolder, ApiPassportHoldersMeta, ApiResponse } from "../../types/api.js";
 
 /** Passports from the index. To grant something, read `passportIsComplete` from the chain instead. */
 export interface PassportsApi {
@@ -7,7 +7,7 @@ export interface PassportsApi {
   list(query?: { organizer?: string; holder?: string; page?: number; limit?: number }): Promise<ApiResponse<ApiPassport[]>>;
   /** With `holder`, `held` and `tokenId` are that address's, whether or not it has the passport. */
   find(contract: string, opts?: { holder?: string }): Promise<ApiPassport | null>;
-  holders(contract: string, opts?: { page?: number; limit?: number }): Promise<ApiResponse<ApiPassportHolder[]>>;
+  holders(contract: string, opts?: { page?: number; limit?: number }): Promise<{ data: ApiPassportHolder[]; meta: ApiPassportHoldersMeta }>;
 }
 
 export function createPassportsApi(t: Transport): PassportsApi {

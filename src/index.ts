@@ -102,7 +102,7 @@ export {
   type CoordinatesByChain,
 } from "./chains.js";
 
-export { SUPPORTED_URL_CHAINS, chainSlug, chainFromSlug, assetHref, collectionHref, dropHref, coinHref, profileHref } from "./routes.js";
+export { SUPPORTED_URL_CHAINS, chainSlug, chainFromSlug, assetHref, collectionHref, dropHref, passportHref, coinHref, profileHref } from "./routes.js";
 
 export {
   getService,

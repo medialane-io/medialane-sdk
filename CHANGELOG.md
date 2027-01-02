@@ -10,7 +10,8 @@ All notable changes to `@medialane/sdk` are documented here.
 - `passportCalls`, `readPassport`, `passportProgress`, `passportIsComplete`, `passportHeldStamps` and `PASSPORT_MAX_STAMPS`. Check `passportIsComplete` before granting anything.
 - `parsePassportCode(text)`: the address in the code a person shows to receive a stamp.
 - `create-collection` accepts `stamps` and `required` for `nft-passport`, and a `passport-manage` intent mints, burns and adds a stamp.
-- `client.passports`: passports, one person's stamps and a passport's holders. The apps' allowlist forwards its routes.
+- `passportHref(contract)`: a passport's page, the same path in every app.
+- `client.passports`: passports, one person's stamps, and a passport's holders with how many completed it. The apps' allowlist forwards its routes.
 - `readAssetOrigin` reports the `passport` family.
 
 ## [0.266.0] — 2026-12-30

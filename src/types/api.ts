@@ -402,6 +402,13 @@ export interface ApiPassport {
   tokenId?: string | null;
 }
 
+/** Every holder is counted, whichever page was asked for. */
+export interface ApiPassportHoldersMeta extends ApiMeta {
+  total: number;
+  /** How many of them hold enough stamps. */
+  complete: number;
+}
+
 export interface ApiPassportHolder {
   address: string;
   tokenId: string;
