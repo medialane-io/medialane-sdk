@@ -120,15 +120,6 @@ test("generating a wallet posts the new wallet's token", async () => {
   });
 });
 
-test("linking a wallet from another app posts the owner key's proof", async () => {
-  await withStub({ walletAddress: W }, async (client, calls) => {
-    const proof = { walletAddress: W, nonce: "n1", signature: ["0x1", "0x2"], ownerPubkey: "0x3", replace: true };
-    expect((await client.account.linkWallet(proof)).walletAddress).toBe(W);
-    expect(new URL(calls[0].url).pathname).toBe("/v1/users/me/wallet/link");
-    expect(calls[0].body).toEqual(proof);
-  });
-});
-
 test("recovering a wallet with its key posts the proof", async () => {
   await withStub({ walletAddress: W }, async (client, calls) => {
     const proof = { walletAddress: W, nonce: "n1", signature: ["0x1", "0x2"] };

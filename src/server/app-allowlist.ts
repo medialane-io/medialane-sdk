@@ -100,7 +100,7 @@ export const MEDIA_WALLET_ALLOW: Readonly<Record<"GET" | "POST", RegExp[]>> = {
     /^auth\/email\/(request-code|verify-code)$/,
     /^deposits\/brl$/,
     /^paymaster\/(invoke|deploy)\/(build|execute)$/,
-    /^users\/me\/(email|wallet|wallet\/recover-with-key|wallet\/link)$/,
+    /^users\/me\/(email|wallet|wallet\/recover-with-key)$/,
     /^users\/me\/support$/,
     /^users\/me\/wallet\/recovery(\/complete)?$/,
   ],

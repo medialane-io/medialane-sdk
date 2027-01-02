@@ -19,7 +19,6 @@ test("every passport call goes to a route the apps forward, with full addresses"
 
   await api.list({ creator: "0xa" });
   await api.list({ holder: "0xb", page: 2, limit: 10 });
-  await api.list({ query: "art week" });
   await api.find("0xa");
   await api.find("0xa", { holder: "0xb" });
   await api.holders("0xa", { page: 3 });
@@ -27,7 +26,6 @@ test("every passport call goes to a route the apps forward, with full addresses"
   expect(calls).toEqual([
     `passports?creator=${A}`,
     `passports?holder=${B}&page=2&limit=10`,
-    "passports?query=art+week",
     `passports/${A}`,
     `passports/${A}?holder=${B}`,
     `passports/${A}/holders?page=3`,

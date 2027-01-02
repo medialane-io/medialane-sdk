@@ -91,13 +91,3 @@ export async function readPassportCollection(provider: CallProvider, contract: s
   const [held, name] = await Promise.all([balance(provider, contract, "0x1"), view(provider, contract, "name")]);
   return held === null ? null : { name: decodeText(name) };
 }
-
-const MAX_ADDRESS = 1n << 251n;
-
-/** The address in a person's passport code: the address itself, which is all the code holds. */
-export function parsePassportCode(text: string): string | null {
-  const address = text.trim().replace(/^starknet:/i, "");
-  if (!/^0x[0-9a-fA-F]{1,64}$/.test(address)) return null;
-  const value = BigInt(address);
-  return value > 0n && value < MAX_ADDRESS ? addr(address) : null;
-}
