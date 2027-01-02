@@ -11,7 +11,7 @@ All notable changes to `@medialane/sdk` are documented here.
 - `parsePassportCode(text)`: the address in the code a person shows to receive a stamp.
 - `create-collection` accepts `stamps` and `required` for `nft-passport`, and a `passport-manage` intent mints, burns and adds a stamp.
 - `passportHref(contract)`: a passport's page, the same path in every app.
-- `client.passports`: passports, one person's stamps, and a passport's holders with how many completed it. The apps' allowlist forwards its routes.
+- `client.passports`: passports, searched by name or organizer, one person's stamps, and a passport's holders with how many completed it. The apps' allowlist forwards its routes.
 - `readAssetOrigin` reports the `passport` family.
 - `requestAccountLink`, `answerAccountLink`, `prepareAccountLink` and `finishAccountLink`: bring a wallet from one Medialane app into another. The app that holds the wallet accepts a request only from the window that opened it, and only from the origins it lists.
 - `client.account.linkWallet` and `signInNonce`, and `loadLink`, `saveLink` and `clearLink` on the owner store. `MEDIA_WALLET_ALLOW` forwards `users/me/wallet/link`.

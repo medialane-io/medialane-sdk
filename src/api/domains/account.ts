@@ -8,6 +8,8 @@ export interface WalletRecovery {
   securityPeriod: number | null;
   newOwnerGuid: string | null;
   guardianPubkey: string | null;
+  /** The wallet came from another app, which is where its recovery is. */
+  linked?: boolean;
 }
 
 export interface AccountApi {
