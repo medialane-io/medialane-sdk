@@ -4,6 +4,7 @@ import {
   STARKNET_DROP_FACTORY_CONTRACT,
   STARKNET_IP_CLUB_FACTORY_CONTRACT,
   STARKNET_IP_TICKETS_FACTORY_CONTRACT,
+  STARKNET_PASSPORT_FACTORY_CONTRACT,
   STARKNET_POP_FACTORY_CONTRACT,
 } from "../../constants.js";
 import type { ResolvedConfig } from "../../config.js";
@@ -17,6 +18,7 @@ import { popCalls } from "../pop-claim.js";
 import { clubCalls, editionCalls, popFactoryCalls, ticketCalls } from "../service-calls.js";
 import type { IntentDefinition } from "./build.js";
 import { IntentParamsError, required } from "./params-error.js";
+import { createPassport } from "./passports.js";
 
 type CreateCollection = IntentParamsByKind["create-collection"];
 type CreateTier = IntentParamsByKind["create-tier"];
@@ -64,6 +66,7 @@ const CREATE: Record<CollectionServiceId, (p: CreateCollection, config: Resolved
   "pop-protocol": (p) =>
     popFactoryCalls.createCollection(STARKNET_POP_FACTORY_CONTRACT, { ...named(p), claimEndTime: p.claimEndTimestamp ?? 0 }),
   "drop-collection": createDrop,
+  "nft-passport": (p) => createPassport(p, STARKNET_PASSPORT_FACTORY_CONTRACT),
 };
 
 /** Without a base URI the backend stores the collection's details first, so only the backend knows the final transaction. */

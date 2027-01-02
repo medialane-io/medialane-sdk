@@ -9,6 +9,7 @@ export const COLLECTION_SERVICE_IDS = [
   ...FACTORY_FAMILY_SERVICE_IDS,
   "pop-protocol",
   "drop-collection",
+  "nft-passport",
   "data-tokenization-erc721",
 ] as const;
 
@@ -105,6 +106,9 @@ export const createCollectionSchema = z.object({
     maxPerWallet: z.string().regex(/^\d+$/, "maxPerWallet must be a non-negative integer string"),
   }).optional(),
   allowlistRoot: felt.optional(),
+
+  stamps: z.array(address).max(50).optional(),
+  required: z.number().int().positive().optional(),
   built: builtIntentSchema.optional(),
 });
 
@@ -301,5 +305,13 @@ export const popManageSchema = z.object({
   recipient: z.union([address, z.email()]).optional(),
   tokenUri: z.string().optional(),
   root: felt.optional(),
+  built: builtIntentSchema.optional(),
+});
+export const passportManageSchema = z.object({
+  owner: address,
+  collection: address,
+  action: z.enum(["mint", "burn", "add_stamp"]),
+  tokenId: uint.optional(),
+  stamp: address.optional(),
   built: builtIntentSchema.optional(),
 });

@@ -379,6 +379,36 @@ export interface ApiDrop {
   createdBlock: string;
 }
 
+export interface ApiPassportStamp {
+  contractAddress: string;
+  name: string | null;
+  image: string | null;
+}
+
+export interface ApiPassport {
+  contractAddress: string;
+  organizer: string;
+  name: string | null;
+  symbol: string | null;
+  description: string | null;
+  image: string | null;
+  /** How many stamps complete it. */
+  required: number;
+  stamps: ApiPassportStamp[];
+  holders: number;
+  createdBlock: string;
+  /** For the requested holder: the stamps they hold and their passport's token, or null without one. */
+  held?: string[];
+  tokenId?: string | null;
+}
+
+export interface ApiPassportHolder {
+  address: string;
+  tokenId: string;
+  held: number;
+  complete: boolean;
+}
+
 export interface ApiDropFee {
   launchpadBps: number;
 }
@@ -1084,6 +1114,10 @@ export type PopManageAction = "issue" | "set_allowlist_root";
 
 export type CreatePopManageIntentParams = z.input<typeof intents.popManageSchema>;
 
+export type PassportManageAction = "mint" | "burn" | "add_stamp";
+
+export type CreatePassportManageIntentParams = z.input<typeof intents.passportManageSchema>;
+
 export interface IntentParamsByKind {
   listing: CreateListingIntentParams;
   offer: MakeOfferIntentParams;
@@ -1104,6 +1138,7 @@ export interface IntentParamsByKind {
   "funding-transfer": CreateFundingTransferIntentParams;
   "drop-manage": CreateDropManageIntentParams;
   "pop-manage": CreatePopManageIntentParams;
+  "passport-manage": CreatePassportManageIntentParams;
   "create-collection": CreateCollectionIntentParams;
   "create-tier": CreateTierIntentParams;
   "create-coin": CreateCoinIntentParams;

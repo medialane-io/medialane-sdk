@@ -24,6 +24,8 @@ export interface StarknetCoordinates {
   dropFactory: `0x${string}`;
   dropCollectionClassHash: `0x${string}`;
   dropFactoryStartBlock: number;
+  /** Left out until the contract is deployed on this network. */
+  passport?: { factory: `0x${string}`; classHash: `0x${string}`; startBlock: number };
   nftComments: `0x${string}`;
   creatorCoinFactory: `0x${string}`;
   creatorCoinEkuboLauncher: `0x${string}`;

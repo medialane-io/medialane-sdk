@@ -134,6 +134,23 @@ const SERVICES = {
     ],
     metadataSchema: { licenseDefault: "CC BY-SA" },
   },
+  "nft-passport": {
+    id: "nft-passport",
+    displayName: "NFT Passport",
+    description: "A soulbound passport people fill by collecting stamps, such as POP credentials, from a set of events.",
+    standard: "ERC721",
+    provenance: "MEDIALANE",
+    onchain: SN.passport && {
+      STARKNET: { factoryAddress: SN.passport.factory, classHash: SN.passport.classHash, startBlock: SN.passport.startBlock },
+    },
+    uiVariant: "passport",
+    capabilities: ["claim"],
+    events: [
+      { name: "PassportCreated", emittedBy: "factory" },
+      { name: "StampAdded", emittedBy: "instance" },
+    ],
+    metadataSchema: { licenseDefault: "CC BY-SA" },
+  },
   "ip-tickets": {
     id: "ip-tickets",
     displayName: "IP Tickets",

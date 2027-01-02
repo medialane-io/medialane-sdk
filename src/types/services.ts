@@ -5,6 +5,14 @@ export interface CreatePopCollectionParams {
   claimEndTime: number;
 }
 
+export interface CreatePassportParams {
+  name: string;
+  symbol: string;
+  baseUri: string;
+  stamps: string[];
+  required: number;
+}
+
 export interface DropTerms {
   startTime: number;
   endTime: number;

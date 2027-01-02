@@ -18,6 +18,7 @@ export const INTENT_KINDS = [
   "funding-transfer",
   "drop-manage",
   "pop-manage",
+  "passport-manage",
   "create-collection",
   "create-tier",
   "create-coin",

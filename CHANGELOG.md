@@ -2,6 +2,17 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.267.0] — 2027-01-02
+
+### Added
+
+- `nft-passport` service: soulbound passports people fill by holding stamps, which are other soulbound collections such as POP. Its contract is not deployed yet, so the service has no `onchain` coordinates, `STARKNET_PASSPORT_FACTORY_CONTRACT` is undefined, and creating a passport is refused.
+- `passportCalls`, `readPassport`, `passportProgress`, `passportIsComplete`, `passportHeldStamps` and `PASSPORT_MAX_STAMPS`. Check `passportIsComplete` before granting anything.
+- `parsePassportCode(text)`: the address in the code a person shows to receive a stamp.
+- `create-collection` accepts `stamps` and `required` for `nft-passport`, and a `passport-manage` intent mints, burns and adds a stamp.
+- `client.passports`: passports, one person's stamps and a passport's holders. The apps' allowlist forwards its routes.
+- `readAssetOrigin` reports the `passport` family.
+
 ## [0.266.0] — 2026-12-30
 
 ### Added

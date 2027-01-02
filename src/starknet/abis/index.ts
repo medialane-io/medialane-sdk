@@ -1,6 +1,8 @@
 export { IPMarketplaceABI } from "./ipMarketplace.js";
 export { POPCollectionABI } from "./popCollection.js";
 export { POPFactoryABI } from "./popFactory.js";
+export { PassportABI } from "./passport.js";
+export { PassportFactoryABI } from "./passportFactory.js";
 export { DropCollectionABI } from "./dropCollection.js";
 export { DropFactoryABI } from "./dropFactory.js";
 export { Medialane1155ABI } from "./medialane1155.js";

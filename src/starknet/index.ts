@@ -17,7 +17,7 @@ export { apiKeyConfirmationTypedData } from "./api-key-confirmation.js";
 export type { ApiKeyAction, ApiKeyConfirmation, ApiKeyConfirmationInput } from "./api-key-confirmation.js";
 export * from "./funding/index.js";
 
-export { IPMarketplaceABI, POPCollectionABI, POPFactoryABI, DropCollectionABI, DropFactoryABI, IPCollectionABI, IPNftABI, Medialane1155ABI, IPCollection1155FactoryABI, IPCollection1155ABI, CreatorCoinFactoryABI, NFTCommentsABI, IPTicketCollectionABI, IPTicketCollectionFactoryABI, IPClubFactoryABI, IPClubCollectionABI, IPSponsorshipABI, IPGenesisABI } from "./abis/index.js";
+export { IPMarketplaceABI, POPCollectionABI, POPFactoryABI, PassportABI, PassportFactoryABI, DropCollectionABI, DropFactoryABI, IPCollectionABI, IPNftABI, Medialane1155ABI, IPCollection1155FactoryABI, IPCollection1155ABI, CreatorCoinFactoryABI, NFTCommentsABI, IPTicketCollectionABI, IPTicketCollectionFactoryABI, IPClubFactoryABI, IPClubCollectionABI, IPSponsorshipABI, IPGenesisABI } from "./abis/index.js";
 
 export {
   executeIntent,
@@ -55,6 +55,16 @@ export {
   type PopClaimInfo,
   type PopClaimState,
 } from "./pop-claim.js";
+export {
+  PASSPORT_MAX_STAMPS,
+  parsePassportCode,
+  passportCalls,
+  passportHeldStamps,
+  passportIsComplete,
+  passportProgress,
+  readPassport,
+  type PassportOnchain,
+} from "./passport.js";
 export { DROP_MAX_CLAIM_QUANTITY, dropCalls, dropMintCost, toContractTerms as toDropContractTerms, type DropMintCost } from "./drop-calls.js";
 export {
   readDrop,
@@ -120,6 +130,7 @@ export type {
   DropTerms,
   CreateDropParams,
   CreatePopCollectionParams,
+  CreatePassportParams,
 } from "../types/services.js";
 
 export { encodeByteArray } from "./bytearray.js";

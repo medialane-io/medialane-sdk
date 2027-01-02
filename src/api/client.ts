@@ -15,6 +15,7 @@ import { createBusinessApi, type BusinessApi } from "./domains/business.js";
 import { createRemixApi, type RemixApi } from "./domains/remix.js";
 import { createCoinsApi, type CoinsApi } from "./domains/coins.js";
 import { createDropsApi, type DropsApi } from "./domains/drops.js";
+import { createPassportsApi, type PassportsApi } from "./domains/passports.js";
 import { createSponsorshipApi, type SponsorshipApi } from "./domains/sponsorship.js";
 import { createSubscriptionsApi, type SubscriptionsApi } from "./domains/subscriptions.js";
 import { createRewardsApi, type RewardsApi } from "./domains/rewards.js";
@@ -44,6 +45,7 @@ export class ApiClient {
   readonly remix: RemixApi;
   readonly coins: CoinsApi;
   readonly drops: DropsApi;
+  readonly passports: PassportsApi;
   readonly sponsorship: SponsorshipApi;
   readonly subscriptions: SubscriptionsApi;
   readonly rewards: RewardsApi;
@@ -69,6 +71,7 @@ export class ApiClient {
     this.remix = createRemixApi(t);
     this.coins = createCoinsApi(t);
     this.drops = createDropsApi(t);
+    this.passports = createPassportsApi(t);
     this.sponsorship = createSponsorshipApi(t);
     this.subscriptions = createSubscriptionsApi(t);
     this.rewards = createRewardsApi(t);

@@ -28,6 +28,11 @@ test("reads the club a club factory deployed from its ClubDeployed event", () =>
   );
 });
 
+test("reads a passport's address from the data of PassportCreated", () => {
+  const receipt = { events: [{ from_address: "0xfac", keys: [sel("PassportCreated"), "0x1", "0x0", "0x9"], data: ["0xd409"] }] };
+  expect(deployedCollectionFromReceipt(receipt, "nft-passport")).toBe("0x" + "d409".padStart(64, "0"));
+});
+
 test("reads a drop's collection from the data of DropCreated", () => {
   const receipt = {
     events: [{ from_address: factoryOf("drop-collection"), keys: [sel("DropCreated"), "0x1", "0x0", "0xorganizer"], data: ["0xd409"] }],

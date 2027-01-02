@@ -23,6 +23,7 @@ export type { BusinessApi, ProvisioningResult } from "./api/domains/business.js"
 export type { RemixApi } from "./api/domains/remix.js";
 export type { CoinsApi } from "./api/domains/coins.js";
 export type { DropsApi } from "./api/domains/drops.js";
+export type { PassportsApi } from "./api/domains/passports.js";
 export type { SponsorshipApi } from "./api/domains/sponsorship.js";
 export type { RewardsApi } from "./api/domains/rewards.js";
 export type { PlatformApi } from "./api/domains/platform.js";
@@ -72,6 +73,8 @@ export {
   STARKNET_POP_FACTORY_START_BLOCK,
   STARKNET_DROP_FACTORY_CONTRACT,
   STARKNET_DROP_FACTORY_START_BLOCK,
+  STARKNET_PASSPORT_FACTORY_CONTRACT,
+  STARKNET_PASSPORT_FACTORY_START_BLOCK,
   STARKNET_NFTCOMMENTS_CONTRACT,
   STARKNET_IP_TICKETS_FACTORY_CONTRACT,
   STARKNET_IP_CLUB_FACTORY_CONTRACT,

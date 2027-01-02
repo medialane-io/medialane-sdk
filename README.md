@@ -111,6 +111,7 @@ The calls each Launchpad service sends are plain functions that return `Call` va
 | Builder | What it builds |
 |---|---|
 | `popCalls`, `popFactoryCalls` | Proof of participation badges: create, claim, issue, burn |
+| `passportCalls`, `readPassport`, `passportProgress`, `passportIsComplete` | Soulbound passports filled by holding stamps, read from the contract |
 | `dropCalls`, `buildDropClaimCalls` | Timed collection drops, including the priced claim with the platform fee |
 | `editionCalls` | Limited editions collections |
 | `buildCreateCreatorCoinCall`, `buildLaunchOnEkuboCalls` | Coins with a public trading pool |
@@ -131,7 +132,7 @@ await account.execute([call]);
 
 ## REST API
 
-`client.api` is grouped by domain: `orders`, `tokens`, `collections`, `activity`, `search`, `intents`, `metadata`, `creators`, `account`, `portal` (with `portal.funding`), `business`, `remix`, `coins`, `drops`, `sponsorship`, `rewards`, `platform` and `chainReads`.
+`client.api` is grouped by domain: `orders`, `tokens`, `collections`, `activity`, `search`, `intents`, `metadata`, `creators`, `account`, `portal` (with `portal.funding`), `business`, `remix`, `coins`, `drops`, `passports`, `sponsorship`, `rewards`, `platform` and `chainReads`.
 
 The domain methods follow one set of rules:
 
