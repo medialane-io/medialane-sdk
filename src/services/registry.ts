@@ -140,8 +140,12 @@ const SERVICES = {
     description: "A soulbound passport over any NFT collections, with a number of NFTs to collect.",
     standard: "ERC721",
     provenance: "MEDIALANE",
-    onchain: SN.passport && {
-      STARKNET: { factoryAddress: SN.passport.factory, classHash: SN.passport.classHash, startBlock: SN.passport.startBlock },
+    onchain: {
+      STARKNET: {
+        factoryAddress: SN.passportFactory,
+        classHash: SN.passportClassHash,
+        startBlock: SN.passportFactoryStartBlock,
+      },
     },
     uiVariant: "passport",
     capabilities: ["claim"],

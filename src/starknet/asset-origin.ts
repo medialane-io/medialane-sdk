@@ -31,7 +31,7 @@ const FAMILY_CLASSES: Record<CollectionFamily, readonly string[]> = {
   edition: [SN.collection1155ClassHash],
   pop: [SN.popCollectionClassHash],
   drop: [SN.dropCollectionClassHash],
-  passport: SN.passport ? [SN.passport.classHash] : [],
+  passport: [SN.passportClassHash],
   ticket: [SN.ipTicketCollectionClassHash],
   membership: [SN.ipClubCollectionClassHash],
 };
@@ -41,7 +41,7 @@ export const ASSET_FAMILY_START_BLOCK: Record<AssetFamily, number> = {
   edition: SN.collection1155StartBlock,
   pop: SN.popFactoryStartBlock,
   drop: SN.dropFactoryStartBlock,
-  passport: SN.passport?.startBlock ?? 0,
+  passport: SN.passportFactoryStartBlock,
   ticket: SN.ipTicketsStartBlock,
   membership: SN.ipClubFactoryStartBlock,
   license: SN.ipSponsorshipStartBlock,

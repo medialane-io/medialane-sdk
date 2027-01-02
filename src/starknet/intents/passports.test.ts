@@ -42,10 +42,6 @@ describe("creating a passport", () => {
     expect(() => createPassport({ ...create, collections: ["0x1", "0x01"] }, "0xfac")).toThrow("Each collection can be listed once");
   });
 
-  test("is refused while no factory is deployed", () => {
-    expect(() => createPassport(create, undefined)).toThrow("NFT Passport is not available yet");
-  });
-
   test("more than 50 collections, or a goal the contract cannot hold, are rejected", () => {
     const collections = (n: number) => Array.from({ length: n }, (_, i) => `0x${(i + 1).toString(16)}`);
     expect(createCollectionSchema.safeParse({ ...create, collections: collections(50) }).success).toBe(true);
@@ -54,17 +50,16 @@ describe("creating a passport", () => {
   });
 });
 
-test("the service is registered, soulbound, and has coordinates only once deployed", () => {
+test("the service is registered, soulbound, and points at the deployed factory", () => {
   const service = getService("nft-passport")!;
   expect(service.displayName).toBe("NFT Passport");
   expect(service.standard).toBe("ERC721");
   expect(service.uiVariant).toBe("passport");
   expect(service.capabilities).not.toContain("transfer");
   expect(service.capabilities).not.toContain("list");
-  const coordinates = service.onchain?.STARKNET;
-  if (coordinates) {
-    expect(coordinates.factoryAddress).toMatch(/^0x[0-9a-f]+$/);
-    expect(coordinates.classHash).toMatch(/^0x[0-9a-f]+$/);
-    expect(coordinates.startBlock).toBeGreaterThan(0);
-  }
+  expect(service.onchain?.STARKNET).toEqual({
+    factoryAddress: "0x059926b5f193b41331f213292e0b169fa8d2460820629d87e8a9708528667b20",
+    classHash: "0x070aa425ac0d10f2654c099d27892a78fef244cdd24519770cb0df704dfde056",
+    startBlock: 20484053,
+  });
 });

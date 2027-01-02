@@ -6,7 +6,7 @@ All notable changes to `@medialane/sdk` are documented here.
 
 ### Added
 
-- `nft-passport` service: soulbound passports over any NFT collections, completed by holding a number of their NFTs. Its contract is not deployed yet, so the service has no `onchain` coordinates, `STARKNET_PASSPORT_FACTORY_CONTRACT` is undefined, and creating a passport is refused.
+- `nft-passport` service: soulbound passports over any NFT collections, completed by holding a number of their NFTs. Its factory is `STARKNET_PASSPORT_FACTORY_CONTRACT`, deployed at `STARKNET_PASSPORT_FACTORY_START_BLOCK`.
 - `passportCalls`, `readPassport`, `passportProgress`, `passportIsComplete`, `passportHeld`, `readPassportCollection` and `PASSPORT_MAX_COLLECTIONS`. Check `passportIsComplete` before granting anything.
 - `parsePassportCode(text)`: the address in the code a person shows to receive an NFT at an event.
 - `create-collection` accepts `collections` and `goal` for `nft-passport`, and a `passport-manage` intent mints, burns and adds a collection.

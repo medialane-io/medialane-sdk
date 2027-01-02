@@ -18,13 +18,11 @@ export const passportManageIntent: IntentDefinition<IntentParamsByKind["passport
   },
 };
 
-/** The factory has no address until the contract is deployed. */
-export function createPassport(p: IntentParamsByKind["create-collection"], factory: string | undefined): Call {
-  const deployed = required(factory, "NFT Passport is not available yet");
+export function createPassport(p: IntentParamsByKind["create-collection"], factory: string): Call {
   const collections = p.collections ?? [];
   if (collections.length === 0) throw new IntentParamsError("Choose at least one collection");
   if (new Set(collections.map((c) => normalizeAddress("STARKNET", c))).size !== collections.length) {
     throw new IntentParamsError("Each collection can be listed once");
   }
-  return passportCalls.create(deployed, { name: p.name, symbol: p.symbol, baseUri: p.baseUri!, collections, goal: required(p.goal, "goal is required") });
+  return passportCalls.create(factory, { name: p.name, symbol: p.symbol, baseUri: p.baseUri!, collections, goal: required(p.goal, "goal is required") });
 }
