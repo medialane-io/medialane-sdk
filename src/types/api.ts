@@ -381,8 +381,9 @@ export interface ApiDrop {
 
 export interface ApiPassportCollection {
   contractAddress: string;
-  /** Null, like the name and image, for a collection that is not indexed. */
+  /** Null for a collection that is not indexed. */
   service: string | null;
+  /** Null, like the image, when it is unknown or hidden. */
   name: string | null;
   image: string | null;
 }
