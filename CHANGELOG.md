@@ -14,6 +14,7 @@ All notable changes to `@medialane/sdk` are documented here.
 - `client.passports`: passports, searched by name or organizer, one person's stamps, and a passport's holders with how many completed it. The apps' allowlist forwards its routes.
 - `readAssetOrigin` reports the `passport` family.
 - `requestAccountLink`, `answerAccountLink`, `prepareAccountLink` and `finishAccountLink`: bring a wallet from one Medialane app into another. The app that holds the wallet accepts a request only from the window that opened it, and only from the origins it lists.
+- `walletApp(id)` and `otherWalletApps(self)`: the Medialane apps that can share a wallet, with their addresses. Every app reads this one list.
 - `client.account.linkWallet` and `signInNonce`, and `loadLink`, `saveLink` and `clearLink` on the owner store. `MEDIA_WALLET_ALLOW` forwards `users/me/wallet/link`.
 
 ## [0.266.0] — 2026-12-30
