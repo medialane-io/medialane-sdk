@@ -1,6 +1,7 @@
 export * from "./index.js";
 export * from "../session/session-wallet.js";
 export * from "../session/wallet-recovery.js";
+export * from "../session/account-link.js";
 export {
   deriveOwnerKeyPair,
   ownerConstructorCalldata,
