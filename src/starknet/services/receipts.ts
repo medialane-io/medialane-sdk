@@ -9,7 +9,7 @@ export interface ReceiptLike {
 
 type ReceiptEvent = NonNullable<ReceiptLike["events"]>[number];
 
-export type DeployingServiceId = "mip-erc1155" | "ip-tickets" | "ip-ticketing" | "ip-club" | "drop-collection";
+export type DeployingServiceId = "mip-erc1155" | "ip-tickets" | "ip-ticketing" | "ip-club" | "drop-collection" | "nft-passport";
 
 const DEPLOY_EVENTS: Record<DeployingServiceId, { event: string; address: (e: ReceiptEvent) => string | undefined }> = {
   "mip-erc1155": { event: "CollectionDeployed", address: (e) => e.keys?.[1] },
@@ -17,6 +17,7 @@ const DEPLOY_EVENTS: Record<DeployingServiceId, { event: string; address: (e: Re
   "ip-ticketing": { event: "CollectionDeployed", address: (e) => e.keys?.[1] },
   "ip-club": { event: "ClubDeployed", address: (e) => e.keys?.[1] },
   "drop-collection": { event: "DropCreated", address: (e) => e.data?.[0] },
+  "nft-passport": { event: "PassportCreated", address: (e) => e.data?.[0] },
 };
 
 const IP_MINTED_SELECTOR = BigInt(hash.getSelectorFromName("IPMinted"));

@@ -24,6 +24,9 @@ export interface StarknetCoordinates {
   dropFactory: `0x${string}`;
   dropCollectionClassHash: `0x${string}`;
   dropFactoryStartBlock: number;
+  passportFactory: `0x${string}`;
+  passportClassHash: `0x${string}`;
+  passportFactoryStartBlock: number;
   nftComments: `0x${string}`;
   creatorCoinFactory: `0x${string}`;
   creatorCoinEkuboLauncher: `0x${string}`;
@@ -107,6 +110,9 @@ const COORDINATES: CoordinatesByChain = {
     dropFactory: "0x049cae891b9195277e018ae99765a3b0e5f6b0f6a1807c5db789342bccc0e130",
     dropCollectionClassHash: "0x0641d0255db1d218e08b367f40559d5ccdc22d34fee8ef0500b4247092a60132",
     dropFactoryStartBlock: 16240820,
+    passportFactory: "0x059926b5f193b41331f213292e0b169fa8d2460820629d87e8a9708528667b20",
+    passportClassHash: "0x070aa425ac0d10f2654c099d27892a78fef244cdd24519770cb0df704dfde056",
+    passportFactoryStartBlock: 20484053,
     nftComments: "0x02cdac70c94447189af0389dfea63f4d5e4154ea8a563de288a5ab1c39e37843",
     creatorCoinFactory: "0x50fa807b5274079fb19374673d7bab6d2dc3af7e1032ea43eb6e44bcbde4c3c",
     creatorCoinEkuboLauncher: "0x4f7fceb5ac10f12f9544a09580592e5bdf1b7f04f48765eecf12286d8ccb7b4",

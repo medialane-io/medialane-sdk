@@ -8,6 +8,8 @@ export interface WalletRecovery {
   securityPeriod: number | null;
   newOwnerGuid: string | null;
   guardianPubkey: string | null;
+  /** The wallet came from another app, which is where its recovery is. */
+  linked?: boolean;
 }
 
 export interface AccountApi {
@@ -18,6 +20,9 @@ export interface AccountApi {
   setupWalletKey(params: { newOwnerPubkey: string }): Promise<{ walletAddress: string; removeOwnerGuid: string | null }>;
   generateWallet(newWalletSiwsToken: string): Promise<{ walletAddress: string }>;
   recoverWalletWithKey(proof: { walletAddress: string; nonce: string; signature: string[] }): Promise<{ walletAddress: string }>;
+  /** Gives the signed-in account a wallet this browser holds a key for. `replace` gives up the one it has. */
+  linkWallet(proof: { walletAddress: string; nonce: string; signature: string[]; ownerPubkey: string; replace?: boolean }): Promise<{ walletAddress: string }>;
+  signInNonce(walletAddress: string): Promise<string>;
   walletRecovery(): Promise<WalletRecovery>;
   startWalletRecovery(params: { newOwnerPubkey: string }): Promise<WalletRecovery>;
   completeWalletRecovery(params: { newOwnerPubkey: string }): Promise<WalletRecovery>;
@@ -56,6 +61,12 @@ export function createAccountApi(t: Transport): AccountApi {
     },
     recoverWalletWithKey(proof) {
       return t.post("/v1/users/me/wallet/recover-with-key", proof);
+    },
+    linkWallet(proof) {
+      return t.post("/v1/users/me/wallet/link", proof);
+    },
+    async signInNonce(walletAddress) {
+      return (await t.post<{ nonce: string }>("/v1/auth/siws/nonce", { walletAddress })).nonce;
     },
     walletRecovery() {
       return t.get("/v1/users/me/wallet/recovery");

@@ -134,6 +134,27 @@ const SERVICES = {
     ],
     metadataSchema: { licenseDefault: "CC BY-SA" },
   },
+  "nft-passport": {
+    id: "nft-passport",
+    displayName: "NFT Passport",
+    description: "A soulbound passport over any NFT collections, with a number of NFTs to collect.",
+    standard: "ERC721",
+    provenance: "MEDIALANE",
+    onchain: {
+      STARKNET: {
+        factoryAddress: SN.passportFactory,
+        classHash: SN.passportClassHash,
+        startBlock: SN.passportFactoryStartBlock,
+      },
+    },
+    uiVariant: "passport",
+    capabilities: ["claim"],
+    events: [
+      { name: "PassportCreated", emittedBy: "factory" },
+      { name: "CollectionAdded", emittedBy: "instance" },
+    ],
+    metadataSchema: { licenseDefault: "CC BY-SA" },
+  },
   "ip-tickets": {
     id: "ip-tickets",
     displayName: "IP Tickets",

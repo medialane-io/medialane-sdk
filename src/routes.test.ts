@@ -1,5 +1,5 @@
 import { test, expect, describe } from "bun:test";
-import { chainSlug, chainFromSlug, assetHref, collectionHref, coinHref, profileHref } from "./routes.js";
+import { chainSlug, chainFromSlug, assetHref, collectionHref, coinHref, passportHref, profileHref } from "./routes.js";
 
 describe("chainSlug / chainFromSlug", () => {
   test("round-trips a supported chain", () => {
@@ -21,6 +21,10 @@ describe("href builders", () => {
 
   test("collectionHref builds the chained path", () => {
     expect(collectionHref("STARKNET", "0xabc")).toBe("/collections/starknet/0xabc");
+  });
+
+  test("passportHref is the same path in every app", () => {
+    expect(passportHref("0xabc")).toBe("/passports/0xabc");
   });
 
   test("coinHref builds the chained path", () => {

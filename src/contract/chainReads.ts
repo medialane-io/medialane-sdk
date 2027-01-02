@@ -40,7 +40,7 @@ export const creatorCoinGuaranteesSchema = z.object({
 });
 
 export const assetOriginSchema = z.object({
-  family: z.enum(["ip-nft", "edition", "pop", "drop", "ticket", "membership", "license", "external"]),
+  family: z.enum(["ip-nft", "edition", "pop", "drop", "passport", "ticket", "membership", "license", "external"]),
   standard: z.enum(["ERC721", "ERC1155"]).nullable(),
   creator: z.string().nullable(),
   createdAt: z.number().nullable(),

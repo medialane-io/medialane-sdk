@@ -2,6 +2,21 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.267.0] — 2027-01-02
+
+### Added
+
+- `nft-passport` service: soulbound passports over any NFT collections, completed by holding a number of their NFTs. Its factory is `STARKNET_PASSPORT_FACTORY_CONTRACT`, deployed at `STARKNET_PASSPORT_FACTORY_START_BLOCK`.
+- `passportCalls`, `readPassport`, `passportProgress`, `passportIsComplete`, `passportHeld`, `readPassportCollection` and `PASSPORT_MAX_COLLECTIONS`. Check `passportIsComplete` before granting anything.
+- `parsePassportCode(text)`: the address in the code a person shows to receive an NFT at an event.
+- `create-collection` accepts `collections` and `goal` for `nft-passport`, and a `passport-manage` intent mints, burns and adds a collection.
+- `passportHref(contract)`: a passport's page, the same path in every app.
+- `client.passports`: passports, searched by name or creator, and who has one. The apps' allowlist forwards its routes.
+- `readAssetOrigin` reports the `passport` family.
+- `requestAccountLink`, `answerAccountLink`, `prepareAccountLink` and `finishAccountLink`: bring a wallet from one Medialane app into another. The app that holds the wallet accepts a request only from the window that opened it, and only from the origins it lists.
+- `walletApp(id)` and `otherWalletApps(self)`: the Medialane apps that can share a wallet, with their addresses. Every app reads this one list.
+- `client.account.linkWallet` and `signInNonce`, and `loadLink`, `saveLink` and `clearLink` on the owner store. `MEDIA_WALLET_ALLOW` forwards `users/me/wallet/link`.
+
 ## [0.266.0] — 2026-12-30
 
 ### Added

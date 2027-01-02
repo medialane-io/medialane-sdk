@@ -5,6 +5,15 @@ export interface CreatePopCollectionParams {
   claimEndTime: number;
 }
 
+export interface CreatePassportParams {
+  name: string;
+  symbol: string;
+  baseUri: string;
+  collections: string[];
+  /** How many NFTs of the collections complete it. */
+  goal: number;
+}
+
 export interface DropTerms {
   startTime: number;
   endTime: number;

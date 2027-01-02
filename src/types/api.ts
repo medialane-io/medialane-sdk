@@ -379,6 +379,37 @@ export interface ApiDrop {
   createdBlock: string;
 }
 
+export interface ApiPassportCollection {
+  contractAddress: string;
+  /** Null for a collection that is not indexed. */
+  service: string | null;
+  /** Null, like the image, when it is unknown or hidden. */
+  name: string | null;
+  image: string | null;
+}
+
+/** What a passport is. What someone holds is never here: the contract answers that. */
+export interface ApiPassport {
+  contractAddress: string;
+  creator: string;
+  name: string | null;
+  symbol: string | null;
+  description: string | null;
+  image: string | null;
+  /** How many NFTs of its collections complete it. */
+  goal: number;
+  collections: ApiPassportCollection[];
+  holders: number;
+  createdBlock: string;
+  /** For the requested holder: their passport's token, or null without one. */
+  tokenId?: string | null;
+}
+
+export interface ApiPassportHolder {
+  address: string;
+  tokenId: string;
+}
+
 export interface ApiDropFee {
   launchpadBps: number;
 }
@@ -1084,6 +1115,10 @@ export type PopManageAction = "issue" | "set_allowlist_root";
 
 export type CreatePopManageIntentParams = z.input<typeof intents.popManageSchema>;
 
+export type PassportManageAction = "mint" | "burn" | "add_collection";
+
+export type CreatePassportManageIntentParams = z.input<typeof intents.passportManageSchema>;
+
 export interface IntentParamsByKind {
   listing: CreateListingIntentParams;
   offer: MakeOfferIntentParams;
@@ -1104,6 +1139,7 @@ export interface IntentParamsByKind {
   "funding-transfer": CreateFundingTransferIntentParams;
   "drop-manage": CreateDropManageIntentParams;
   "pop-manage": CreatePopManageIntentParams;
+  "passport-manage": CreatePassportManageIntentParams;
   "create-collection": CreateCollectionIntentParams;
   "create-tier": CreateTierIntentParams;
   "create-coin": CreateCoinIntentParams;

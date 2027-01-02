@@ -26,6 +26,11 @@ export function dropHref(contract: Idish): string {
   return `/launchpad/drop/${seg(contract)}`;
 }
 
+/** One passport's page, the same path in every app. */
+export function passportHref(contract: Idish): string {
+  return `/passports/${seg(contract)}`;
+}
+
 export function coinHref(chain: Chain, address: Idish): string {
   return `/coins/${chainSlug(chain)}/${seg(address)}`;
 }

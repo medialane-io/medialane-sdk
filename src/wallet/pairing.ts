@@ -15,7 +15,7 @@ export interface PairingPayload {
   label: string;
 }
 
-function normalisePublicKey(input: unknown): string {
+export function normalisePublicKey(input: unknown): string {
   if (typeof input !== "string" || !/^0x[0-9a-fA-F]+$/.test(input)) {
     throw new InvalidPairingPayloadError("That device key is not valid.");
   }

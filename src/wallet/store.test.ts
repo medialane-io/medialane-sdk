@@ -188,3 +188,12 @@ test("a replacement in progress does not disturb a recovery", async () => {
   expect(store.loadReplacement()).toEqual(OTHER);
   expect(store.loadRecovery()?.credentialId).toBe("cred-recovery");
 });
+
+test("a key waiting to be linked is kept apart, and goes once a wallet is saved", () => {
+  const link = { ...FAKE, ownerPubKey: "0x777", address: "0x777" };
+  store.saveLink(link);
+  expect(store.loadLink()).toEqual(link);
+  expect(store.load()).toBeNull();
+  store.save(FAKE);
+  expect(store.loadLink()).toBeNull();
+});

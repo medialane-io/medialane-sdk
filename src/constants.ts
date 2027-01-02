@@ -13,6 +13,8 @@ export const STARKNET_POP_FACTORY_CONTRACT = SN.popFactory;
 export const STARKNET_POP_FACTORY_START_BLOCK = SN.popFactoryStartBlock;
 export const STARKNET_DROP_FACTORY_CONTRACT = SN.dropFactory;
 export const STARKNET_DROP_FACTORY_START_BLOCK = SN.dropFactoryStartBlock;
+export const STARKNET_PASSPORT_FACTORY_CONTRACT = SN.passportFactory;
+export const STARKNET_PASSPORT_FACTORY_START_BLOCK = SN.passportFactoryStartBlock;
 export const STARKNET_NFTCOMMENTS_CONTRACT = SN.nftComments;
 
 export const STARKNET_IP_TICKETS_FACTORY_CONTRACT = SN.ipTicketsFactory;

@@ -12,6 +12,10 @@ export interface OwnerStore {
   loadRecovery(): SealedOwner | null;
   saveRecovery(sealed: SealedOwner): void;
   clearRecovery(): void;
+  /** A key waiting to be added to a wallet from another app. */
+  loadLink(): SealedOwner | null;
+  saveLink(sealed: SealedOwner): void;
+  clearLink(): void;
   notifyChange(): void;
   onChange(listener: () => void): () => void;
 }
@@ -38,6 +42,7 @@ export function createOwnerStore(config: { storeKey: string; changeEvent: string
   const { storeKey, changeEvent } = config;
   const replacementKey = `${storeKey}:replacement`;
   const recoveryKey = `${storeKey}:recovery`;
+  const linkKey = `${storeKey}:link`;
   const legacyPendingKey = `${storeKey}:pending`;
 
   const announce = (): void => {
@@ -83,6 +88,9 @@ export function createOwnerStore(config: { storeKey: string; changeEvent: string
     loadRecovery: () => read(recoveryKey),
     saveRecovery: (sealed) => localStorage.setItem(recoveryKey, JSON.stringify(sealed)),
     clearRecovery: () => localStorage.removeItem(recoveryKey),
+    loadLink: () => read(linkKey),
+    saveLink: (sealed) => localStorage.setItem(linkKey, JSON.stringify(sealed)),
+    clearLink: () => localStorage.removeItem(linkKey),
     notifyChange: announce,
     onChange(listener) {
       window.addEventListener(changeEvent, listener);

@@ -2,8 +2,9 @@ import { cairo, shortString, type ProviderInterface } from "starknet";
 import { getStarknetCoordinates } from "../chains.js";
 import { normalizeAddress } from "../utils/address.js";
 import { readLicenseOrigin } from "./asset-events.js";
+import { refused } from "./refused.js";
 
-export type AssetFamily = "ip-nft" | "edition" | "pop" | "drop" | "ticket" | "membership" | "license" | "external";
+export type AssetFamily = "ip-nft" | "edition" | "pop" | "drop" | "passport" | "ticket" | "membership" | "license" | "external";
 
 export interface AssetOrigin {
   family: AssetFamily;
@@ -30,6 +31,7 @@ const FAMILY_CLASSES: Record<CollectionFamily, readonly string[]> = {
   edition: [SN.collection1155ClassHash],
   pop: [SN.popCollectionClassHash],
   drop: [SN.dropCollectionClassHash],
+  passport: [SN.passportClassHash],
   ticket: [SN.ipTicketCollectionClassHash],
   membership: [SN.ipClubCollectionClassHash],
 };
@@ -39,6 +41,7 @@ export const ASSET_FAMILY_START_BLOCK: Record<AssetFamily, number> = {
   edition: SN.collection1155StartBlock,
   pop: SN.popFactoryStartBlock,
   drop: SN.dropFactoryStartBlock,
+  passport: SN.passportFactoryStartBlock,
   ticket: SN.ipTicketsStartBlock,
   membership: SN.ipClubFactoryStartBlock,
   license: SN.ipSponsorshipStartBlock,
@@ -59,15 +62,6 @@ export async function detectAssetFamily(provider: Pick<ProviderInterface, "getCl
     if (hashes.some((h) => sameFelt(h, classHash))) return family;
   }
   return "external";
-}
-
-/** RPC codes for a call the node ran and the contract refused: CONTRACT_NOT_FOUND, ENTRYPOINT_NOT_FOUND, CONTRACT_ERROR. */
-const REFUSED = new Set([20, 21, 40]);
-
-/** Read by code, not class: the provider may come from another copy of starknet.js. */
-function refused(err: unknown): boolean {
-  const code = (err as { baseError?: { code?: unknown } } | null)?.baseError?.code;
-  return typeof code === "number" && REFUSED.has(code);
 }
 
 /**
@@ -115,6 +109,7 @@ const FAMILY_STANDARD: Record<Exclude<AssetFamily, "external">, "ERC721" | "ERC1
   edition: "ERC1155",
   pop: "ERC721",
   drop: "ERC721",
+  passport: "ERC721",
   ticket: "ERC1155",
   membership: "ERC1155",
   license: "ERC721",
@@ -156,9 +151,10 @@ export async function readAssetOrigin(provider: OriginProvider, contract: string
       return { ...origin, creator: address(creator?.[0]), createdAt: seconds(registeredAt?.[0]) };
     }
     case "pop":
+    case "passport":
     case "drop": {
       const organizer = await view("organizer");
-      return { ...origin, creator: address(organizer?.[0]), soulbound: family === "pop" };
+      return { ...origin, creator: address(organizer?.[0]), soulbound: family !== "drop" };
     }
     case "ticket":
     case "membership": {

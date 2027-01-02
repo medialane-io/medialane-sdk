@@ -10,6 +10,7 @@ import { createCoinIntent, launchCoinIntent } from "./coins.js";
 import { commentIntent } from "./comment.js";
 import { dropClaimIntent, dropManageIntent } from "./drops.js";
 import { popBurnIntent, popClaimIntent, popManageIntent } from "./pop.js";
+import { passportManageIntent } from "./passports.js";
 import { genesisMintIntent } from "./genesis.js";
 import { sponsorshipIntents, type SponsorshipPayment } from "./sponsorship.js";
 import { archiveNftIntent } from "./archive.js";
@@ -69,6 +70,7 @@ const DEFINITIONS = {
   "pop-claim": popClaimIntent,
   "pop-burn": popBurnIntent,
   "pop-manage": popManageIntent,
+  "passport-manage": passportManageIntent,
   "create-coin": createCoinIntent,
   "launch-coin": launchCoinIntent,
   comment: commentIntent,
