@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 import { CallData } from "starknet";
 import { PassportABI, PassportFactoryABI } from "./abis/index.js";
 import {
-  parsePassportCode,
   passportCalls,
   passportHeld,
   passportIsComplete,
@@ -94,17 +93,6 @@ describe("passport reads", () => {
     expect(await readPassportCollection(collections({ "0x1": { balanceOf: ["0x0", "0x0"], name: ["0x426c6f62"] } }) as never, "0x1")).toEqual({ name: "Blob" });
     expect(await readPassportCollection(collections({ "0x1": { balanceOf: ["0x0", "0x0"] } }) as never, "0x1")).toEqual({ name: null });
     expect(await readPassportCollection(collections({ "0x1": { name: ["0x426c6f62"] } }) as never, "0x1")).toBeNull();
-  });
-});
-
-describe("parsePassportCode", () => {
-  test("accepts an address, with or without the starknet: prefix", () => {
-    expect(parsePassportCode(pad("0x1a"))).toBe(pad("0x1a"));
-    expect(parsePassportCode(` starknet:${pad("0x1A")} `)).toBe(pad("0x1a"));
-  });
-
-  test.each(["", "0x", "0x0", "hello", "https://medialane.io/0x1", "0x" + "f".repeat(64), "0x" + "1".repeat(65)])("refuses %p", (text) => {
-    expect(parsePassportCode(text)).toBeNull();
   });
 });
 

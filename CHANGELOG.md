@@ -2,6 +2,13 @@
 
 All notable changes to `@medialane/sdk` are documented here.
 
+## [0.268.0] — 2027-01-02
+
+### Removed
+
+- `requestAccountLink`, `answerAccountLink`, `prepareAccountLink`, `finishAccountLink`, `walletApp`, `otherWalletApps`, `client.account.linkWallet`, `client.account.signInNonce`, and `loadLink`, `saveLink` and `clearLink` on the owner store. The allowlist no longer forwards `users/me/wallet/link`.
+- `parsePassportCode`, and the `query` filter of `client.passports.list`.
+
 ## [0.267.0] — 2027-01-02
 
 ### Added

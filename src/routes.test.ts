@@ -23,7 +23,7 @@ describe("href builders", () => {
     expect(collectionHref("STARKNET", "0xabc")).toBe("/collections/starknet/0xabc");
   });
 
-  test("passportHref is the same path in every app", () => {
+  test("passportHref builds the passport path", () => {
     expect(passportHref("0xabc")).toBe("/passports/0xabc");
   });
 
